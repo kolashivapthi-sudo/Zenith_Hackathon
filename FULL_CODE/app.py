@@ -350,9 +350,7 @@ elif page == "Store intelligence":
     for sid, grp in summ.groupby("store_id"):
         act = grp[grp.actionable == "1"]
         dir_rows.append({
-            "store_id": sid, "store": store_name.get(sid, sid),
-            "region": store_region.get(sid, "?"),
-            "format": store_format.get(sid, "?"),
+            "store_id": sid,
             "records": int(grp.n.sum()),
             "actionable": int(act.n.sum()),
             "high or critical": int(act[act.severity.isin(["high", "critical"])].n.sum()),
