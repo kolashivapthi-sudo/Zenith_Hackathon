@@ -120,9 +120,10 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
     scored = []
     for key in sorted(keys):
         store, itype = key
-        ids = list(dict.fromkeys(wk_conf.get(key, []) + wk_cue.get(key, [])[:3])) \
-            if c >= MIN_EVID else list(wk_conf.get(key, []))
         c, cue = len(wk_conf.get(key, [])), len(wk_cue.get(key, []))
+        ids = list(wk_conf.get(key, []))
+        if c >= MIN_EVID:
+            ids = list(dict.fromkeys(ids + wk_cue.get(key, [])[:3]))
         if len(ids) < MIN_EVID or c < MIN_EVID:
             continue
         b = (len(pr_conf.get(key, [])) + 0.5 * len(pr_cue.get(key, []))) / n_prior_weeks
