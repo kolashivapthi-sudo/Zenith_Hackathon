@@ -27,7 +27,7 @@ DEMO = FC / "demo"
 st.set_page_config(page_title="Saffron Pulse", page_icon=":material/monitoring:",
                    layout="wide")
 
-PAGES = ["Overview", "Store intelligence", "Emerging alerts",
+PAGES = ["Home", "Overview", "Store intelligence", "Emerging alerts",
          "Feedback explorer", "Action centre", "Regional reports",
          "Model trust centre", "Ingest"]
 SEV_W = {"low": 1, "medium": 2, "high": 3, "critical": 4}
@@ -176,12 +176,13 @@ def prev_ws(ws: str) -> str | None:
 
 
 # ------------------------------------------------------------ top navigation
-st.title("Saffron Pulse", anchor=False, icon=":material/monitoring:")
-st.caption("Retail feedback intelligence and early warning · " +
-           ("full pack and live submission outputs" if FULL
-            else "committed demo bundle (cloud deployment)"))
-page = st.segmented_control("Navigate", PAGES, default="Overview",
+page = st.segmented_control("Navigate", PAGES, default="Home",
                            required=True, key="top_nav")
+if page != "Home":
+    st.title("Saffron Pulse", anchor=False, icon=":material/monitoring:")
+    st.caption("Retail feedback intelligence and early warning · " +
+               ("full pack and live submission outputs" if FULL
+                else "committed demo bundle (cloud deployment)"))
 
 
 def metric_delta(ws: str, value_fn) -> tuple[int | None, str]:
@@ -191,8 +192,188 @@ def metric_delta(ws: str, value_fn) -> tuple[int | None, str]:
     return value_fn(ws) - value_fn(p), "vs previous week"
 
 
+# ----------------------------------------------------------------- home page
+if page == "Home":
+    st.markdown(
+        "<div style='text-align:center;margin-top:1rem'>"
+        "<div style='font-size:2.6rem;font-weight:700;color:#202824;"
+        "line-height:1.15'>Behind every customer complaint is an "
+        "opportunity to improve.</div>"
+        "<div style='font-size:1.05rem;color:#89938D;max-width:44rem;"
+        "margin:0.9rem auto 0'>Bring every feedback signal together. "
+        "Discover what customers are experiencing. Understand where "
+        "attention is needed.</div></div>",
+        unsafe_allow_html=True)
+    _, cta, _ = st.columns([2, 1, 2])
+    if cta.button("Explore dashboard", type="primary",
+                  icon=":material/arrow_forward:", use_container_width=True):
+        st.session_state["top_nav"] = "Overview"
+        st.rerun()
+    ANIM = """
+<div class='rt-scene'>
+  <style>
+   .rt-scene{display:grid;grid-template-columns:220px 1fr 300px;gap:1rem;
+     align-items:stretch;margin:1.25rem 0;font-family:Inter,system-ui,sans-serif}
+   .rt-col{display:flex;flex-direction:column;justify-content:space-between;
+     gap:0.75rem}
+   .rt-card{background:#fff;border:1px solid #E2E7E2;border-radius:12px;
+     padding:0.7rem 0.85rem;box-shadow:0 1px 2px rgba(32,40,36,0.05);
+     animation:rt-in .7s ease both}
+   .rt-card:nth-child(1){animation-delay:.05s}.rt-card:nth-child(2){animation-delay:.15s}
+   .rt-card:nth-child(3){animation-delay:.25s}.rt-card:nth-child(4){animation-delay:.35s}
+   .rt-ic{width:26px;height:26px;border-radius:8px;background:#F7F8F5;display:flex;
+     align-items:center;justify-content:center;font-size:15px}
+   .rt-t{font-size:0.92rem;font-weight:600;color:#202824}
+   .rt-s{font-size:0.72rem;color:#89938D;margin-top:2px}
+   .rt-node{animation:rt-in .7s .45s ease both}
+   .rt-panel{background:#fff;border:1px solid #E2E7E2;border-radius:14px;
+     padding:0.9rem;animation:rt-in .7s .55s ease both;display:flex;
+     flex-direction:column;gap:0.6rem}
+   .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
+   .rt-mini{border:1px solid #EEF1EC;border-radius:10px;padding:0.5rem 0.6rem;
+     background:#fff}
+   .rt-mt{font-size:0.78rem;font-weight:600;color:#123D32}
+   .rt-md{font-size:0.66rem;color:#89938D;margin-top:2px}
+   .rt-h{font-size:1rem;font-weight:700;color:#123D32}
+   @keyframes rt-in{from{opacity:0;transform:translateY(10px)}
+     to{opacity:1;transform:none}}
+   @keyframes rt-dash{to{stroke-dashoffset:-40}}
+   @keyframes rt-pulse{0%,100%{r:54;opacity:.35}50%{r:62;opacity:.12}}
+   @keyframes rt-l{from{transform:translateX(0)}to{transform:translateX(118px)}}
+   @keyframes rt-r{from{transform:translateX(0)}to{transform:translateX(-96px)}}
+   .rt-ln{stroke:#17866A;stroke-width:1.6;stroke-dasharray:3 6;
+     animation:rt-dash 2.4s linear infinite}
+   .rt-ring{fill:none;stroke:#17866A;animation:rt-pulse 3s ease-in-out infinite}
+   .rt-dot{fill:#17866A;animation:rt-l 2.8s linear infinite}
+   .rt-dotr{fill:#E7A23B;animation:rt-r 2.8s linear infinite}
+   .rt-dot.d2{animation-delay:.7s}.rt-dot.d3{animation-delay:1.4s}
+   .rt-dot.d4{animation-delay:2.1s}.rt-dotr.d2{animation-delay:.9s}
+   .rt-dotr.d3{animation-delay:1.8s}
+   @media (max-width:900px){.rt-scene{grid-template-columns:1fr}}
+   @media (prefers-reduced-motion:reduce){.rt-scene *{animation:none!important}}
+  </style>
+  <div class='rt-col'>
+    <div class='rt-card'><div class='rt-ic'>&#128222;</div>
+      <div class='rt-t'>Customer Calls</div>
+      <div class='rt-s'>Call-centre transcripts, IST</div></div>
+    <div class='rt-card'><div class='rt-ic'>&#128241;</div>
+      <div class='rt-t'>In-app Feedback</div>
+      <div class='rt-s'>Ratings and comments</div></div>
+    <div class='rt-card'><div class='rt-ic'>&#128203;</div>
+      <div class='rt-t'>By Shift Notes</div>
+      <div class='rt-s'>Store staff observations</div></div>
+    <div class='rt-card'><div class='rt-ic'>&#11088;</div>
+      <div class='rt-t'>Online Reviews</div>
+      <div class='rt-s'>Public store reviews</div></div>
+  </div>
+  <div class='rt-node'>
+   <svg viewBox='0 0 240 520' width='100%' height='520' role='img'
+        aria-label='Four feedback channels flowing into the RT-05 intelligence
+        engine, which routes results into retail intelligence outputs'>
+    <line class='rt-ln' x1='4' y1='92' x2='96' y2='236'/>
+    <line class='rt-ln' x1='4' y1='216' x2='96' y2='258'/>
+    <line class='rt-ln' x1='4' y1='340' x2='96' y2='280'/>
+    <line class='rt-ln' x1='4' y1='466' x2='96' y2='302'/>
+    <line class='rt-ln' x1='144' y1='262' x2='236' y2='200'/>
+    <line class='rt-ln' x1='144' y1='278' x2='236' y2='330'/>
+    <circle class='rt-ring' cx='120' cy='268' r='54'/>
+    <circle cx='120' cy='268' r='46' fill='#123D32'/>
+    <circle cx='120' cy='268' r='38' fill='#17866A' opacity='0.18'/>
+    <text x='120' y='262' text-anchor='middle' fill='#F7F8F5'
+          font-size='12' font-weight='700'>RT-05</text>
+    <text x='120' y='278' text-anchor='middle' fill='#9BD8C3'
+          font-size='8.5'>Intelligence</text>
+    <text x='120' y='289' text-anchor='middle' fill='#9BD8C3'
+          font-size='8.5'>Engine</text>
+    <circle class='rt-dot' cx='6' cy='92' r='3'/>
+    <circle class='rt-dot d2' cx='6' cy='216' r='3'/>
+    <circle class='rt-dot d3' cx='6' cy='340' r='3'/>
+    <circle class='rt-dot d4' cx='6' cy='466' r='3'/>
+    <circle class='rt-dotr' cx='234' cy='200' r='3'/>
+    <circle class='rt-dotr d2' cx='234' cy='262' r='3'/>
+    <circle class='rt-dotr d3' cx='234' cy='330' r='3'/>
+   </svg>
+  </div>
+  <div class='rt-panel'>
+    <div class='rt-h'>Retail Intelligence</div>
+    <div class='rt-grid'>
+      <div class='rt-mini'><div class='rt-mt'>Issue Intelligence</div>
+        <div class='rt-md'>Type, severity, actionability</div></div>
+      <div class='rt-mini'><div class='rt-mt'>Store Intelligence</div>
+        <div class='rt-md'>Directory, trends, risk</div></div>
+      <div class='rt-mini'><div class='rt-mt'>Emerging Signals</div>
+        <div class='rt-md'>Early warnings with evidence</div></div>
+      <div class='rt-mini'><div class='rt-mt'>Action Router</div>
+        <div class='rt-md'>Owners and escalation</div></div>
+      <div class='rt-mini'><div class='rt-mt'>Weekly Brief</div>
+        <div class='rt-md'>One page per region</div></div>
+    </div>
+  </div>
+</div>
+"""
+    st.html(ANIM)
+    st.markdown("### Why RT-05 matters", anchor=False,
+                icon=":material/lightbulb:")
+    st.caption("Customer and staff feedback arrives scattered across calls, "
+               "app comments, shift notes and online reviews, in mixed "
+               "languages and messy text. RT-05 brings those signals into one "
+               "classified stream, so real operational problems surface early "
+               "instead of staying buried in noise.")
+    steps = [("Listen", ":material/hearing:",
+              "Every channel and record enters one stream."),
+             ("Analyse", ":material/manage_search:",
+              "Issue type, severity and actionability are assigned."),
+             ("Understand", ":material/psychology:",
+              "Store, regional and trend views explain what is happening."),
+             ("Act", ":material/bolt:",
+              "Routing, briefs and early warnings drive the fix.")]
+    with st.container(horizontal=True):
+        for t, ic, d in steps:
+            with st.container(border=True):
+                st.markdown(f"{ic} **{t}**")
+                st.caption(d)
+    st.markdown("### Existing capabilities", anchor=False,
+                icon=":material/widgets:")
+    caps = [
+        ("Weekly Brief", "Regional reports",
+         "A generated one-page brief per region per week with quotes, owners "
+         "and trend arrows."),
+        ("Emerging Signals", "Emerging alerts",
+         "Causal early-warning flags per store and issue type, with cited "
+         "same-week evidence."),
+        ("Feedback Stream", "Feedback explorer and Ingest",
+         "Search the classified stream, and import fresh weekly CSV feedback "
+         "through the same pipeline."),
+        ("Store Intelligence", "Store intelligence",
+         "Directory, per-store analysis, issue and severity mix, weekly "
+         "trends and verbatim samples."),
+        ("Action Router", "Action centre",
+         "Issues routed to owning departments under one stated escalation "
+         "rule."),
+        ("Evaluation", "Model trust centre",
+         "Official scorer metrics and the precision statement, with nothing "
+         "invented."),
+    ]
+    c1, c2, c3 = st.columns(3, gap="medium")
+    for col, batch in zip((c1, c2, c3),
+                          (caps[:2], caps[2:4], caps[4:])):
+        with col:
+            for name, module, desc in batch:
+                with st.container(border=True):
+                    st.markdown(f"**{name}** · {module}")
+                    st.caption(desc)
+    st.markdown("> Listen beyond the numbers. Discover what needs to change.")
+    st.caption("Verified on this project's data and official evaluator: "
+               "39,769 feedback records across 26 weeks classified end to "
+               "end; escalation precision 99.1% on the public labels.")
+    _, cta2, _2 = st.columns([2, 1, 2])
+    if cta2.button("Explore dashboard", type="primary",
+                   icon=":material/arrow_forward:", use_container_width=True):
+        st.session_state["top_nav"] = "Overview"
+        st.rerun()
+
 # ---------------------------------------------------------------- overview
-if page == "Overview":
+elif page == "Overview":
     st.title("Overview", anchor=False, icon=":material/insights:")
     st.caption("Weekly pulse of customer and staff feedback across Saffron Retail.")
     ws = week_selector("Reporting week")

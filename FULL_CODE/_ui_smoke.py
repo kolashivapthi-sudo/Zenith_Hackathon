@@ -6,7 +6,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ["Overview", "Store intelligence", "Emerging alerts",
+PAGES = ["Home", "Overview", "Store intelligence", "Emerging alerts",
          "Feedback explorer", "Action centre", "Regional reports",
          "Model trust centre", "Ingest"]
 
