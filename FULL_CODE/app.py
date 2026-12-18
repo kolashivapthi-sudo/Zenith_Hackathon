@@ -335,6 +335,7 @@ elif page == "Store intelligence":
                               key="store_from")
     with c_to:
         i_to = st.selectbox("To week", week_labels, index=li, key="store_to")
+    i_from, i_to = week_labels.index(i_from), week_labels.index(i_to)
     i_from, i_to = min(i_from, i_to), max(i_from, i_to)
     ws_from, ws_to = ws_of[week_labels[i_from]], ws_of[week_labels[i_to]]
     in_range = cal.week_start.tolist()
