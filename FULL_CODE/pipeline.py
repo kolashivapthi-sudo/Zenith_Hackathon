@@ -157,6 +157,60 @@ def apply_severity(pred_types, floors, modes, texts_norm, known):
     return sev
 
 
+def classify_texts(texts, store_ids=None, channels=None, data_dir=None):
+    """Classify external feedback rows with the exact production pipeline.
+
+    Additive helper used only by the app's Ingest page: it trains the same
+    issue-type model on the public labels, reuses the same store resolver,
+    severity floors/modes/cue rules and actionable routability rule, and returns
+    one row per input record with issue_type_id, severity, actionable.
+    """
+    root = Path(data_dir) if data_dir else Path(__file__).resolve().parents[1] / "data"
+    if not root.exists():
+        raise FileNotFoundError("pack data folder not available for classification")
+    key = str(root)
+    cache = classify_texts.__dict__.setdefault("_bundle", {})
+    if key not in cache:
+        fb, lab, tax, stores, cal = load_pack(root)
+        res = prep(fb, stores, cal)
+        lj = lab.merge(res, on="feedback_id", how="left")
+        fe, model = train_type_model(lj.norm_text.values, lj.issue_type_id.values,
+                                     lj.channel.values, tax)
+        modes = (lj.groupby("issue_type_id").severity
+                 .agg(lambda s: s.value_counts().index[0]).to_dict())
+        cache[key] = (fe, model, severity_floor_map(tax), modes,
+                      build_store_tables(stores), set(stores.store_id))
+    fe, model, floors, modes, tables, known_ids = cache[key]
+
+    frame = pd.DataFrame({
+        "feedback_id": [f"ING-{i}" for i in range(len(texts))],
+        "channel": channels if channels is not None
+        else ["online_review"] * len(texts),
+        "created_at": ["2026-01-01T00:00:00"] * len(texts),
+        "store_id": list(store_ids) if store_ids is not None
+        else [""] * len(texts),
+        "rating": [""] * len(texts),
+        "text": list(texts),
+    })
+    resolved = resolve_store_ids(frame, tables)
+    norm = normalise(resolved.text)
+    uniq = pd.DataFrame({"norm_text": norm}).drop_duplicates("norm_text")
+    uniq_ch = pd.Series(["online_review"] * len(uniq))
+    proba = model.predict_proba(fe.transform(uniq.norm_text.values, uniq_ch))
+    classes = list(model.classes_)
+    pred = [classes[i] for i in proba.argmax(1)]
+    pmap = dict(zip(uniq.norm_text, pred))
+    types = [pmap[t] for t in norm]
+    sevs = apply_severity(types, floors, modes, norm,
+                          (resolved.store_id_eff != "").astype(int).values)
+    acts = []
+    for p, sid_eff in zip(types, resolved.store_id_eff):
+        routable = sid_eff != "" or p in ROUTE_FREE_TYPES
+        acts.append(0 if str(p).startswith("NI") or not routable else 1)
+    return pd.DataFrame({"issue_type_id": types, "severity": sevs,
+                         "actionable": acts})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data")

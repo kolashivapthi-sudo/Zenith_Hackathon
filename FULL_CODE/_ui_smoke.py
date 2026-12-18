@@ -8,22 +8,19 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ["Overview", "Store intelligence", "Emerging alerts",
          "Feedback explorer", "Action centre", "Regional reports",
-         "Model trust centre"]
+         "Model trust centre", "Ingest"]
 
 at = AppTest.from_file(str(ROOT / "FULL_CODE" / "app.py"), default_timeout=240)
 at.run()
 assert not at.exception, f"default page raised: {at.exception}"
-nav = at.selectbox(key="Navigate" if "Navigate" in [s.key for s in at.selectbox]
-                   else None)
 for page in PAGES[1:]:
-    # find the sidebar navigate selectbox by its label
     target = None
-    for sb in at.selectbox:
-        if "Navigate" in (sb.label or ""):
-            target = sb
+    for sc in at.segmented_control:
+        if "Navigate" in (sc.label or ""):
+            target = sc
             break
     if target is None:
-        raise SystemExit("navigate selectbox not found")
+        raise SystemExit("navigate segmented control not found")
     target.set_value(page)
     at.run()
     assert not at.exception, f"{page} raised: {at.exception}"

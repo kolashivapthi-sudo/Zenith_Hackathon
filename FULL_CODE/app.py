@@ -29,7 +29,7 @@ st.set_page_config(page_title="Saffron Pulse", page_icon=":material/monitoring:"
 
 PAGES = ["Overview", "Store intelligence", "Emerging alerts",
          "Feedback explorer", "Action centre", "Regional reports",
-         "Model trust centre"]
+         "Model trust centre", "Ingest"]
 SEV_W = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 SEV_COLOR = {"critical": "#D9534F", "high": "#E7A23B", "medium": "#123D32",
              "low": "#89938D"}
@@ -175,14 +175,13 @@ def prev_ws(ws: str) -> str | None:
     return order[i - 1] if i > 0 else None
 
 
-# ---------------------------------------------------------------- sidebar
-with st.sidebar:
-    st.markdown("**:material/monitoring: Saffron Pulse**")
-    st.caption("Retail feedback intelligence and early warning")
-    page = st.selectbox("Navigate", PAGES)
-    st.caption("Data source: " +
-               ("full pack and live submission outputs" if FULL
-                else "committed demo bundle (cloud deployment)"))
+# ------------------------------------------------------------ top navigation
+st.title("Saffron Pulse", anchor=False, icon=":material/monitoring:")
+st.caption("Retail feedback intelligence and early warning · " +
+           ("full pack and live submission outputs" if FULL
+            else "committed demo bundle (cloud deployment)"))
+page = st.segmented_control("Navigate", PAGES, default="Overview",
+                           required=True, key="top_nav")
 
 
 def metric_delta(ws: str, value_fn) -> tuple[int | None, str]:
@@ -429,6 +428,92 @@ elif page == "Regional reports":
         st.caption("Actionable reports weighted by severity, this week")
         hbar(reg, alt=f"Regional issue pressure for {label_of[ws]}; highest region "
                       f"is {reg.iloc[0].name if len(reg) else 'none'}")
+
+# ---------------------------------------------------------------- ingest page
+elif page == "Ingest":
+    st.header("Bring in your own feedback", anchor=False,
+              icon=":material/upload_file:")
+    st.caption("Upload a CSV with one row per feedback record. A header row is "
+               "required and each import accepts up to 2,000 rows.")
+    up = st.file_uploader("Feedback CSV", type=["csv"],
+                          help="Columns must include the feedback text and may "
+                               "include a store code.")
+    df = None
+    if up is not None:
+        try:
+            df = pd.read_csv(up, dtype=str, keep_default_na=False)
+        except Exception as e:  # noqa: BLE001
+            st.error(f"Could not read the file as CSV: {e}",
+                     icon=":material/error:")
+            df = None
+        if df is not None:
+            if df.shape[1] == 0 or list(df.columns)[0].startswith("Unnamed"):
+                st.error("The file needs a header row with column names.",
+                         icon=":material/error:")
+                df = None
+            elif len(df) == 0:
+                st.error("The file has a header but no data rows.",
+                         icon=":material/error:")
+                df = None
+            elif len(df) > 2000:
+                st.error(f"Import limit is 2,000 rows; the file has {len(df)}.",
+                         icon=":material/error:")
+                df = None
+            else:
+                st.caption(f"{len(df)} rows detected with columns: "
+                           f"{', '.join(df.columns)}")
+    cols = list(df.columns) if df is not None else []
+    text_col = store_col = None
+    if cols:
+        guess_text = next((c for c in cols if "text" in c.lower()), cols[0])
+        text_col = st.selectbox("Feedback text column", cols,
+                                index=cols.index(guess_text))
+        store_opts = ["(no store column)"] + cols
+        guess_store = next((c for c in cols if "store" in c.lower()),
+                           store_opts[0])
+        store_col = st.selectbox("Store code column", store_opts,
+                                 index=store_opts.index(guess_store))
+    if st.button("Import rows", type="primary",
+                 disabled=not cols, icon=":material/play_arrow:"):
+        try:
+            import sys
+            sys.path.insert(0, str(FC))
+            import pipeline as pl
+            texts = df[text_col].fillna("").astype(str).tolist()
+            stores = (df[store_col].fillna("").astype(str).tolist()
+                      if store_col != "(no store column)" else None)
+            chan_col = next((c for c in cols if "channel" in c.lower()), None)
+            channels = (df[chan_col].fillna("online_review").tolist()
+                        if chan_col else None)
+            with st.spinner("Classifying with the production pipeline…"):
+                out = pl.classify_texts(texts, stores, channels,
+                                        data_dir=str(DATA))
+            out.insert(0, "text", [t[:160] for t in texts])
+            st.session_state["ingested"] = out
+            st.toast("Import finished", icon=":material/check_circle:")
+        except FileNotFoundError:
+            st.error("Classification needs the pack data folder, which is not "
+                     "available in this deployment. Run the app next to "
+                     "data/ to import rows.", icon=":material/error:")
+        except Exception as e:  # noqa: BLE001
+            st.error(f"Import failed: {e}", icon=":material/error:")
+    res = st.session_state.get("ingested")
+    if res is not None:
+        st.caption(f"{len(res)} imported records, classified by the same "
+                   "pipeline used for the weekly stream (issue type, severity "
+                   "and actionability).")
+        sev_counts = res.severity.value_counts().to_dict()
+        with st.container(horizontal=True):
+            st.metric("Imported rows", len(res), border=True)
+            st.metric("Actionable", int((res.actionable == 1).sum()),
+                      border=True)
+            st.metric("High or critical",
+                      int(res.severity.isin(["high", "critical"]).sum()),
+                      border=True)
+        st.caption("Severity mix: " + ", ".join(
+            f"{k} {v}" for k, v in sev_counts.items()))
+        st.dataframe(res, hide_index=True,
+                     alt="Imported feedback records with pipeline predictions")
 
 # ------------------------------------------------------- model trust centre
 elif page == "Model trust centre":
