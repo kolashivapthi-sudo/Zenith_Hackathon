@@ -312,7 +312,7 @@ if page == "Home":
 </div>
 """
     st.html(ANIM)
-    st.markdown("### Why RT-05 matters", anchor=False,
+    st.markdown("### Why RT-05 matters",
                 icon=":material/lightbulb:")
     st.caption("Customer and staff feedback arrives scattered across calls, "
                "app comments, shift notes and online reviews, in mixed "
@@ -332,7 +332,7 @@ if page == "Home":
             with st.container(border=True):
                 st.markdown(f"{ic} **{t}**")
                 st.caption(d)
-    st.markdown("### Existing capabilities", anchor=False,
+    st.markdown("### Existing capabilities",
                 icon=":material/widgets:")
     caps = [
         ("Weekly Brief", "Regional reports",
