@@ -206,7 +206,8 @@ if page == "Home":
         unsafe_allow_html=True)
     _, cta, _ = st.columns([2, 1, 2])
     if cta.button("Explore dashboard", type="primary",
-                  icon=":material/arrow_forward:", use_container_width=True):
+                  icon=":material/arrow_forward:", use_container_width=True,
+                  key="home_cta_top"):
         st.session_state["top_nav"] = "Overview"
         st.rerun()
     ANIM = """
@@ -368,7 +369,8 @@ if page == "Home":
                "end; escalation precision 99.1% on the public labels.")
     _, cta2, _2 = st.columns([2, 1, 2])
     if cta2.button("Explore dashboard", type="primary",
-                   icon=":material/arrow_forward:", use_container_width=True):
+                   icon=":material/arrow_forward:", use_container_width=True,
+                   key="home_cta_bottom"):
         st.session_state["top_nav"] = "Overview"
         st.rerun()
 
