@@ -426,8 +426,9 @@ elif page == "Store intelligence":
     with st.container(border=True):
         st.markdown("**Weekly feedback trend**")
         st.caption("All records and actionable records per week for this store")
-        wkl = one.groupby("week_start").n.sum()
-        wka = one_act.groupby("week_start").n.sum()
+        wkl = rng[rng.store_id == sid].groupby("week_start").n.sum()
+        wka = rng[(rng.store_id == sid) & (rng.actionable == "1")].groupby(
+            "week_start").n.sum()
         trend = pd.DataFrame({
             "week": [label_of[w] for w in in_range],
             "all records": [int(wkl.get(w, 0)) for w in in_range],
