@@ -19,6 +19,9 @@ import pandas as pd
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pipeline import load_pack, prep, train_type_model  # noqa: E402
+from store_normalization import (  # noqa: E402
+    normalised_baseline_details,
+)
 
 HIST = 8          # weeks of history behind a series baseline
 MIN_EVID = 2      # cited records needed for a flaggable (store, type)
@@ -105,6 +108,13 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
     pl_conf, pl_cue = buckets(prior_last)
     prior_week_counts = {k: len(pl_conf.get(k, [])) + len(pl_cue.get(k, []))
                          for k in set(pl_conf) | set(pl_cue)}
+    exposure_map = (
+        res.drop_duplicates("store_id_eff")
+        .set_index("store_id_eff")[
+            ["footfall_exposure", "square_feet_exposure"]
+        ]
+        .to_dict("index")
+    )
 
     keys = set(wk_conf) | {k for k, v in wk_cue.items() if len(v) >= 2}
     scored = []
@@ -117,7 +127,15 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
         if itype not in CUES and c < MIN_EVID:
             continue
         b = (len(pr_conf.get(key, [])) + 0.5 * len(pr_cue.get(key, []))) / n_prior_weeks
-        if not ((b <= 0.35 and c >= 2) or (c + cue) >= GROWTH * max(b, 0.4)):
+        exposure = exposure_map.get(store, {})
+        c_norm, b_norm, normalisation_basis = normalised_baseline_details(
+            c + cue,
+            b,
+            footfall_exposure=exposure.get("footfall_exposure"),
+            square_feet_exposure=exposure.get("square_feet_exposure"),
+        )
+        if not ((b_norm <= 0.35 and c_norm >= 2)
+                or c_norm >= GROWTH * max(b_norm, 0.4)):
             continue
         cn = int(chain_now.get(itype, 0))
         cpw = float(chain_prior.get(itype, 0.0))
@@ -131,7 +149,7 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
             score *= 2.0
             if b == 0:
                 score = max(score, 6.0)  # onset-style high-floor candidate
-        scored.append((score, store, itype, ids, cue))
+        scored.append((score, store, itype, ids, cue, normalisation_basis))
     scored.sort(key=lambda t: (-t[0], t[1], t[2]))  # deterministic tie-break
     hi = [r for r in scored if r[2] in HIGH_FLOOR_TYPES]
     lo = [r for r in scored if r[2] not in HIGH_FLOOR_TYPES]
@@ -157,7 +175,7 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
             break
         if r not in ordered:
             ordered.append(r)
-    for score, store, itype, ids, _cue in ordered[:top_k]:
+    for score, store, itype, ids, _cue, normalisation_basis in ordered[:top_k]:
         seen.add((store, itype))
         flags.append({
             "as_of_week_start": week_start,
@@ -165,6 +183,7 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
             "issue_type_id": itype,
             "confidence": round(float(min(1.0, score / 30.0)), 3),
             "evidence_feedback_ids": ";".join(ids[:8]),
+            "normalisation_basis": normalisation_basis,
         })
     return flags, week_start
 
@@ -180,7 +199,8 @@ def main() -> None:
     flags, week_start = detect_week(res, cal, a.asof)
     out = pd.DataFrame(flags, columns=["as_of_week_start", "store_id",
                                        "issue_type_id", "confidence",
-                                       "evidence_feedback_ids"])
+                                       "evidence_feedback_ids",
+                                       "normalisation_basis"])
     out.to_csv(a.out, index=False)
     print(f"week {week_start}: wrote {len(out)} flags to {a.out}")
 

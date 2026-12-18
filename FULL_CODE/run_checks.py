@@ -93,7 +93,19 @@ def main() -> None:
     # ---------- flags ----------
     cols = ["as_of_week_start", "store_id", "issue_type_id", "confidence",
             "evidence_feedback_ids"]
-    check("flags columns exact", list(flags.columns) == cols, str(list(flags.columns)))
+    cols_with_basis = cols + ["normalisation_basis"]
+    check("flags columns supported",
+          list(flags.columns) in (cols, cols_with_basis),
+          str(list(flags.columns)))
+    if "normalisation_basis" in flags.columns:
+        allowed_bases = {
+            "per_10k_avg_weekly_footfall",
+            "per_10k_square_feet",
+            "raw_count_fallback",
+        }
+        check("flag normalisation basis valid",
+              set(flags.normalisation_basis) <= allowed_bases,
+              str(set(flags.normalisation_basis) - allowed_bases))
     if len(flags):
         key = flags.as_of_week_start + "|" + flags.store_id + "|" + flags.issue_type_id
         check("flag (week,store,type) unique", key.is_unique)
@@ -168,11 +180,27 @@ def main() -> None:
         for ws in sample:
             got, _ = detect.detect_week(res, cal2, ws)
             want = flags[flags.as_of_week_start == ws].sort_values("store_id")
-            got_rows = sorted((str(g["store_id"]), str(g["issue_type_id"]),
-                                str(g["confidence"]), g["evidence_feedback_ids"])
-                               for g in got)
-            want_rows = sorted((r.store_id, r.issue_type_id, str(r.confidence),
-                                r.evidence_feedback_ids) for r in want.itertuples())
+            if "normalisation_basis" in flags.columns:
+                got_rows = sorted((
+                    str(g["store_id"]),
+                    str(g["issue_type_id"]),
+                    str(g["confidence"]),
+                    g["evidence_feedback_ids"],
+                    g["normalisation_basis"],
+                ) for g in got)
+                want_rows = sorted((
+                    r.store_id,
+                    r.issue_type_id,
+                    str(r.confidence),
+                    r.evidence_feedback_ids,
+                    r.normalisation_basis,
+                ) for r in want.itertuples())
+            else:
+                got_rows = sorted((str(g["store_id"]), str(g["issue_type_id"]),
+                                    str(g["confidence"]), g["evidence_feedback_ids"])
+                                   for g in got)
+                want_rows = sorted((r.store_id, r.issue_type_id, str(r.confidence),
+                                    r.evidence_feedback_ids) for r in want.itertuples())
             if got_rows != want_rows:
                 mismatch.append(ws)
                 print("   reproduce-diff", ws, "got", got_rows, "want", want_rows)
