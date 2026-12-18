@@ -56,6 +56,14 @@ Demo app (Streamlit command centre; needs `streamlit` and `plotly` in the venv):
 
     .venv\Scripts\python.exe -m streamlit run FULL_CODE\app.py
 
+The app navigates via a horizontal top bar. The **Ingest** page accepts a CSV
+(one row per feedback record, header required, at most 2,000 rows), lets you
+map the feedback-text and store-code columns, and classifies the imported rows
+through the same production pipeline as the weekly stream (issue type,
+severity, actionability). Ingestion requires the pack `data/` folder, so it
+works locally and not on the cloud demo deployment, which intentionally ships
+without the pack data.
+
 Score it against the public labels:
 
     .venv\Scripts\python.exe evaluate.py --submission submission\R5_predictions.csv --truth data\feedback_labels_train.csv

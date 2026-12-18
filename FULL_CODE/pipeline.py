@@ -179,8 +179,11 @@ def classify_texts(texts, store_ids=None, channels=None, data_dir=None):
         modes = (lj.groupby("issue_type_id").severity
                  .agg(lambda s: s.value_counts().index[0]).to_dict())
         cache[key] = (fe, model, severity_floor_map(tax), modes,
-                      build_store_tables(stores), set(stores.store_id))
-    fe, model, floors, modes, tables, known_ids = cache[key]
+                      build_store_tables(stores), set(stores.store_id),
+                      fit_actionable(lj.norm_text.values,
+                                     lj.actionable.astype(int).values,
+                                     lj.channel.values))
+    fe, model, floors, modes, tables, known_ids, fa = cache[key]
 
     frame = pd.DataFrame({
         "feedback_id": [f"ING-{i}" for i in range(len(texts))],
@@ -200,13 +203,15 @@ def classify_texts(texts, store_ids=None, channels=None, data_dir=None):
     classes = list(model.classes_)
     pred = [classes[i] for i in proba.argmax(1)]
     pmap = dict(zip(uniq.norm_text, pred))
+    pa_uniq = fa[1].predict_proba(fa[0].transform(uniq.norm_text.values,
+                                                  uniq_ch))[:, 1]
+    pmap_a = dict(zip(uniq.norm_text, pa_uniq))
     types = [pmap[t] for t in norm]
     sevs = apply_severity(types, floors, modes, norm,
                           (resolved.store_id_eff != "").astype(int).values)
-    acts = []
-    for p, sid_eff in zip(types, resolved.store_id_eff):
-        routable = sid_eff != "" or p in ROUTE_FREE_TYPES
-        acts.append(0 if str(p).startswith("NI") or not routable else 1)
+    acts = [classify_actionable(p, txt, sid != "", float(pmap_a[txt]))
+            ["actionable"]
+            for p, txt, sid in zip(types, norm, resolved.store_id_eff)]
     return pd.DataFrame({"issue_type_id": types, "severity": sevs,
                          "actionable": acts})
 
