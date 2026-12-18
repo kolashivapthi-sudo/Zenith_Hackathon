@@ -234,169 +234,218 @@ if page == "Home":
     ANIM = """
 <div class='rt-stage'>
  <style>
-  .rt-stage{position:relative;border-radius:18px;padding:1.4rem 1.2rem;
-    background:
-      radial-gradient(600px 300px at 18% 12%, rgba(23,134,106,.07),
-        transparent 60%),
-      radial-gradient(500px 320px at 82% 84%, rgba(231,162,59,.06),
-        transparent 62%),
-      #F7F8F5;
-    border:1px solid #E2E7E2}
-  .rt-scene{display:grid;grid-template-columns:215px 1fr 305px;gap:1rem;
-    align-items:stretch}
-  .rt-col{display:flex;flex-direction:column;justify-content:space-between;
-    gap:.7rem}
-  .rt-card{position:relative;background:#fff;border:1px solid #E2E7E2;
-    border-radius:14px;padding:.72rem .85rem;
-    box-shadow:0 2px 6px rgba(32,40,36,.06);
-    animation:rt-in .7s ease both, rt-float 6s ease-in-out infinite}
-  .rt-card:nth-child(1){animation-delay:.05s,0s}
-  .rt-card:nth-child(2){animation-delay:.16s,1.2s}
-  .rt-card:nth-child(3){animation-delay:.27s,2.4s}
-  .rt-card:nth-child(4){animation-delay:.38s,3.6s}
-  .rt-card::after{content:'';position:absolute;inset:0;border-radius:14px;
-    pointer-events:none;opacity:0;
-    box-shadow:0 0 0 2px rgba(23,134,106,.35),0 0 22px rgba(23,134,106,.18);
+  .rt-stage{border-radius:18px;padding:1rem;border:1px solid #E2E7E2;
+    background:radial-gradient(520px 260px at 12% 10%, rgba(23,134,106,.07),
+      transparent 60%),
+      radial-gradient(480px 280px at 88% 86%, rgba(231,162,59,.06),
+      transparent 62%), #F7F8F5}
+  .rt-svg{width:100%;height:auto;display:block}
+  .rt-svg text{font-family:Inter,'Segoe UI',system-ui,sans-serif}
+  .c{animation:rt-float 6s ease-in-out infinite}
+  .c2{animation-delay:1.2s}.c3{animation-delay:2.4s}.c4{animation-delay:3.6s}
+  .halo{fill:none;stroke:#17866A;stroke-width:2.5;opacity:0;
     animation:rt-glow 7.2s ease-in-out infinite}
-  .rt-card:nth-child(1)::after{animation-delay:.4s}
-  .rt-card:nth-child(2)::after{animation-delay:2.2s}
-  .rt-card:nth-child(3)::after{animation-delay:4s}
-  .rt-card:nth-child(4)::after{animation-delay:5.8s}
-  .rt-ic{width:28px;height:28px;border-radius:9px;background:#F7F8F5;
-    display:flex;align-items:center;justify-content:center;font-size:16px}
-  .rt-t{font-size:.92rem;font-weight:600;color:#202824}
-  .rt-s{font-size:.72rem;color:#89938D;margin-top:2px}
-  .rt-node{animation:rt-in .7s .5s ease both}
-  .rt-panel{background:#fff;border:1px solid #E2E7E2;border-radius:16px;
-    padding:.95rem;display:flex;flex-direction:column;gap:.6rem;
-    box-shadow:0 2px 8px rgba(32,40,36,.05);
-    animation:rt-in .7s .6s ease both}
-  .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-  .rt-mini{position:relative;overflow:hidden;border:1px solid #EEF1EC;
-    border-radius:11px;padding:.55rem .62rem;background:#fff;
-    animation:rt-in .65s ease both}
-  .rt-mini:nth-child(1){animation-delay:.9s}.rt-mini:nth-child(2){animation-delay:1.05s}
-  .rt-mini:nth-child(3){animation-delay:1.2s}.rt-mini:nth-child(4){animation-delay:1.35s}
-  .rt-mini:nth-child(5){animation-delay:1.5s}
-  .rt-mini::before{content:'';position:absolute;top:0;left:-60%;width:45%;
-    height:100%;background:linear-gradient(115deg,transparent,
-      rgba(231,162,59,.16),transparent);animation:rt-sweep 5.5s ease-in-out infinite}
-  .rt-mini:nth-child(2)::before{animation-delay:1.1s}
-  .rt-mini:nth-child(3)::before{animation-delay:2.2s}
-  .rt-mini:nth-child(4)::before{animation-delay:3.3s}
-  .rt-mini:nth-child(5)::before{animation-delay:4.4s}
-  .rt-mt{font-size:.78rem;font-weight:600;color:#123D32}
-  .rt-md{font-size:.66rem;color:#89938D;margin-top:2px}
-  .rt-h{font-size:1rem;font-weight:700;color:#123D32}
-  .rt-topline{height:3px;border-radius:3px;background:linear-gradient(90deg,
-    #17866A,#E7A23B)}
-  @keyframes rt-in{from{opacity:0;transform:translateY(12px)}
-    to{opacity:1;transform:none}}
-  @keyframes rt-float{0%,100%{transform:translateY(0)}
-    50%{transform:translateY(-5px)}}
-  @keyframes rt-glow{0%,18%,100%{opacity:0}8%{opacity:1}}
-  @keyframes rt-sweep{0%,64%,100%{transform:translateX(0)}
-    82%{transform:translateX(260%)}}
-  @keyframes rt-dash{to{stroke-dashoffset:-44}}
-  @keyframes rt-lane{0%,12%,100%{stroke-opacity:.28;stroke-width:1.6}
-    6%{stroke-opacity:1;stroke-width:2.6}}
-  @keyframes rt-ring{0%{transform:scale(.92);opacity:.5}
-    70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
-  @keyframes rt-core{0%,100%{filter:drop-shadow(0 0 6px rgba(23,134,106,.35))}
-    50%{filter:drop-shadow(0 0 14px rgba(23,134,106,.6))}}
-  @keyframes rt-l{from{transform:translateX(0)}to{transform:translateX(116px)}}
-  @keyframes rt-r{from{transform:translateX(0)}to{transform:translateX(-94px)}}
-  .rt-ln{stroke:#17866A;stroke-width:1.6;stroke-dasharray:3 7;
-    stroke-opacity:.28;animation:rt-dash 2.6s linear infinite}
-  .rt-ln.hot1{animation:rt-dash 2.6s linear infinite,
+  .h2{animation-delay:1.8s}.h3{animation-delay:3.6s}.h4{animation-delay:5.4s}
+  .ln{fill:none;stroke:#17866A;stroke-width:1.7;stroke-dasharray:3 7;
+    stroke-opacity:.3;animation:rt-dash 2.6s linear infinite}
+  .hot1{animation:rt-dash 2.6s linear infinite,
     rt-lane 7.2s .4s ease-in-out infinite}
-  .rt-ln.hot2{animation:rt-dash 2.6s linear infinite,
+  .hot2{animation:rt-dash 2.6s linear infinite,
     rt-lane 7.2s 2.2s ease-in-out infinite}
-  .rt-ln.hot3{animation:rt-dash 2.6s linear infinite,
+  .hot3{animation:rt-dash 2.6s linear infinite,
     rt-lane 7.2s 4s ease-in-out infinite}
-  .rt-ln.hot4{animation:rt-dash 2.6s linear infinite,
+  .hot4{animation:rt-dash 2.6s linear infinite,
     rt-lane 7.2s 5.8s ease-in-out infinite}
-  .rt-ring{fill:none;stroke:#17866A;transform-origin:120px 268px;
+  .out{animation:rt-dash 2.6s linear infinite,
+    rt-lane 7.2s 1.4s ease-in-out infinite}
+  .ring{fill:none;stroke:#17866A;transform-origin:480px 215px;
     animation:rt-ring 3.4s ease-out infinite}
-  .rt-ring.r2{animation-delay:1.1s}.rt-ring.r3{animation-delay:2.2s}
-  .rt-core{animation:rt-core 3s ease-in-out infinite}
-  .rt-dot{fill:#17866A;animation:rt-l linear infinite}
-  .rt-dot.p1{animation-duration:2.7s;animation-delay:.4s}
-  .rt-dot.p2{animation-duration:3.2s;animation-delay:2.2s}
-  .rt-dot.p3{animation-duration:2.9s;animation-delay:4s}
-  .rt-dot.p4{animation-duration:3.5s;animation-delay:5.8s}
-  .rt-dotr{fill:#E7A23B;animation:rt-r linear infinite}
-  .rt-dotr.q1{animation-duration:2.8s;animation-delay:1.6s}
-  .rt-dotr.q2{animation-duration:3.3s;animation-delay:3.1s}
-  .rt-dotr.q3{animation-duration:3s;animation-delay:4.6s}
-  @media (max-width:900px){.rt-scene{grid-template-columns:1fr}
-    .rt-node svg{max-height:320px}}
+  .r2{animation-delay:1.1s}.r3{animation-delay:2.2s}
+  .core{animation:rt-core 3s ease-in-out infinite}
+  .part{fill:#17866A;opacity:0;animation:rt-travel linear infinite}
+  .part.d1{offset-path:path('M200 90 C 300 90 380 150 436 196');
+    animation-duration:2.7s;animation-delay:.4s}
+  .part.d2{offset-path:path('M200 180 C 300 180 380 190 436 208');
+    animation-duration:3.2s;animation-delay:2.2s}
+  .part.d3{offset-path:path('M200 270 C 300 270 380 240 436 224');
+    animation-duration:2.9s;animation-delay:4s}
+  .part.d4{offset-path:path('M200 360 C 300 360 380 280 436 240');
+    animation-duration:3.5s;animation-delay:5.8s}
+  .partr{fill:#E7A23B;opacity:0;animation:rt-travel linear infinite}
+  .partr.e1{offset-path:path('M524 200 C 600 160 650 150 700 140');
+    animation-duration:2.8s;animation-delay:1.6s}
+  .partr.e2{offset-path:path('M524 222 C 600 210 650 205 700 205');
+    animation-duration:3.3s;animation-delay:3.1s}
+  .partr.e3{offset-path:path('M524 236 C 600 260 650 270 700 268');
+    animation-duration:3s;animation-delay:4.6s}
+  .mini{opacity:0;animation:rt-in .55s ease forwards}
+  .m2{animation-delay:1.05s}.m3{animation-delay:1.2s}
+  .m4{animation-delay:1.35s}.m5{animation-delay:1.5s}
+  @keyframes rt-dash{to{stroke-dashoffset:-44}}
+  @keyframes rt-lane{0%,12%,100%{stroke-opacity:.3;stroke-width:1.7}
+    6%{stroke-opacity:1;stroke-width:2.8}}
+  @keyframes rt-glow{0%,18%,100%{opacity:0}8%{opacity:.9}}
+  @keyframes rt-float{0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}}
+  @keyframes rt-ring{0%{transform:scale(.92);opacity:.5}
+    70%{transform:scale(1.2);opacity:0}100%{opacity:0}}
+  @keyframes rt-core{0%,100%{filter:drop-shadow(0 0 6px rgba(23,134,106,.35))}
+    50%{filter:drop-shadow(0 0 14px rgba(23,134,106,.65))}}
+  @keyframes rt-travel{0%{offset-distance:0%;opacity:0}
+    8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}
+  @keyframes rt-in{from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.rt-stage *{animation:none!important}
-    .rt-card,.rt-mini,.rt-panel,.rt-node{opacity:1!important;transform:none!important}}
+    .mini{opacity:1!important}.part,.partr{opacity:0!important}}
  </style>
- <div class='rt-scene'>
-  <div class='rt-col'>
-    <div class='rt-card'><div class='rt-ic'>&#128222;</div>
-      <div class='rt-t'>Customer Calls</div>
-      <div class='rt-s'>Call-centre transcripts</div></div>
-    <div class='rt-card'><div class='rt-ic'>&#128241;</div>
-      <div class='rt-t'>In-app Feedback</div>
-      <div class='rt-s'>Ratings and comments</div></div>
-    <div class='rt-card'><div class='rt-ic'>&#128203;</div>
-      <div class='rt-t'>By Shift Notes</div>
-      <div class='rt-s'>Store staff observations</div></div>
-    <div class='rt-card'><div class='rt-ic'>&#11088;</div>
-      <div class='rt-t'>Online Reviews</div>
-      <div class='rt-s'>Public store reviews</div></div>
-  </div>
-  <div class='rt-node'>
-   <svg viewBox='0 0 240 520' width='100%' height='520' role='img'
-        aria-label='Illustrative animation: four feedback channels flow into
-        the RT-05 intelligence engine, which produces retail intelligence
-        outputs. No live data is processed by this animation.'>
-    <line class='rt-ln hot1' x1='4' y1='92' x2='96' y2='236'/>
-    <line class='rt-ln hot2' x1='4' y1='216' x2='96' y2='258'/>
-    <line class='rt-ln hot3' x1='4' y1='340' x2='96' y2='280'/>
-    <line class='rt-ln hot4' x1='4' y1='466' x2='96' y2='302'/>
-    <line class='rt-ln' x1='144' y1='262' x2='236' y2='200'/>
-    <line class='rt-ln' x1='144' y1='278' x2='236' y2='330'/>
-    <circle class='rt-ring' cx='120' cy='268' r='54'/>
-    <circle class='rt-ring r2' cx='120' cy='268' r='54'/>
-    <circle class='rt-ring r3' cx='120' cy='268' r='54'/>
-    <circle class='rt-core' cx='120' cy='268' r='46' fill='#123D32'/>
-    <circle cx='120' cy='268' r='38' fill='#17866A' opacity='0.16'/>
-    <text x='120' y='262' text-anchor='middle' fill='#F7F8F5'
-          font-size='12' font-weight='700'>RT-05</text>
-    <text x='120' y='278' text-anchor='middle' fill='#9BD8C3'
-          font-size='8.5'>Intelligence</text>
-    <text x='120' y='289' text-anchor='middle' fill='#9BD8C3'
-          font-size='8.5'>Engine</text>
-    <circle class='rt-dot p1' cx='6' cy='92' r='3'/>
-    <circle class='rt-dot p2' cx='6' cy='216' r='3'/>
-    <circle class='rt-dot p3' cx='6' cy='340' r='3'/>
-    <circle class='rt-dot p4' cx='6' cy='466' r='3'/>
-    <circle class='rt-dotr q1' cx='234' cy='200' r='3'/>
-    <circle class='rt-dotr q2' cx='234' cy='262' r='3'/>
-    <circle class='rt-dotr q3' cx='234' cy='330' r='3'/>
-   </svg>
-  </div>
-  <div class='rt-panel'>
-    <div class='rt-topline'></div>
-    <div class='rt-h'>Retail Intelligence</div>
-    <div class='rt-grid'>
-      <div class='rt-mini'><div class='rt-mt'>Issue Intelligence</div>
-        <div class='rt-md'>Type, severity, actionability</div></div>
-      <div class='rt-mini'><div class='rt-mt'>Store Intelligence</div>
-        <div class='rt-md'>Directory, trends, risk</div></div>
-      <div class='rt-mini'><div class='rt-mt'>Emerging Signals</div>
-        <div class='rt-md'>Early warnings with evidence</div></div>
-      <div class='rt-mini'><div class='rt-mt'>Action Router</div>
-        <div class='rt-md'>Owners and escalation</div></div>
-      <div class='rt-mini'><div class='rt-mt'>Weekly Brief</div>
-        <div class='rt-md'>One page per region</div></div>
-    </div>
-  </div>
- </div>
+ <svg class='rt-svg' viewBox='0 0 960 430' role='img' aria-label=
+   'Illustrative animation: four retail feedback channels flow along animated
+    paths into the central RT-05 intelligence engine, which produces retail
+    intelligence outputs. The animation is illustrative and processes no live
+    data.'>
+  <circle cx='120' cy='60' r='180' fill='#17866A' opacity='.04'/>
+  <circle cx='850' cy='380' r='200' fill='#E7A23B' opacity='.05'/>
+
+  <g class='c c1'>
+   <rect class='halo' x='20' y='58' width='180' height='64' rx='14'/>
+   <rect x='20' y='58' width='180' height='64' rx='14' fill='#fff'
+         stroke='#E2E7E2'/>
+   <circle cx='48' cy='90' r='15' fill='#F7F8F5'/>
+   <path d='M43 82 q6 -6 12 0 q3 8 -6 16 q-9 -8 -6 -16' fill='#17866A'/>
+   <text x='72' y='95' font-size='14' font-weight='600' fill='#202824'
+         text-anchor='start'>Customer Calls</text>
+  </g>
+  <g class='c c2'>
+   <rect class='halo h2' x='20' y='148' width='180' height='64' rx='14'/>
+   <rect x='20' y='148' width='180' height='64' rx='14' fill='#fff'
+         stroke='#E2E7E2'/>
+   <circle cx='48' cy='180' r='15' fill='#F7F8F5'/>
+   <rect x='41' y='170' width='14' height='20' rx='3' fill='none'
+         stroke='#17866A' stroke-width='2'/>
+   <circle cx='48' cy='186' r='2' fill='#17866A'/>
+   <text x='72' y='185' font-size='14' font-weight='600' fill='#202824'
+         text-anchor='start'>In-app Feedback</text>
+  </g>
+  <g class='c c3'>
+   <rect class='halo h3' x='20' y='238' width='180' height='64' rx='14'/>
+   <rect x='20' y='238' width='180' height='64' rx='14' fill='#fff'
+         stroke='#E2E7E2'/>
+   <circle cx='48' cy='270' r='15' fill='#F7F8F5'/>
+   <rect x='41' y='260' width='14' height='18' rx='2' fill='none'
+         stroke='#17866A' stroke-width='2'/>
+   <path d='M44 265 h8 M44 269 h8 M44 273 h5' stroke='#17866A'
+         stroke-width='1.4'/>
+   <text x='72' y='275' font-size='14' font-weight='600' fill='#202824'
+         text-anchor='start'>By Shift Notes</text>
+  </g>
+  <g class='c c4'>
+   <rect class='halo h4' x='20' y='328' width='180' height='64' rx='14'/>
+   <rect x='20' y='328' width='180' height='64' rx='14' fill='#fff'
+         stroke='#E2E7E2'/>
+   <circle cx='48' cy='360' r='15' fill='#F7F8F5'/>
+   <path d='M48 350 l3.4 7 7.6.8 -5.6 5.2 1.5 7.5 -6.9 -3.8 -6.9 3.8
+            1.5 -7.5 -5.6 -5.2 7.6 -.8 z' fill='#E7A23B'/>
+   <text x='72' y='365' font-size='14' font-weight='600' fill='#202824'
+         text-anchor='start'>Online Reviews</text>
+  </g>
+
+  <path class='ln hot1' d='M200 90 C 300 90 380 150 436 196'/>
+  <path class='ln hot2' d='M200 180 C 300 180 380 190 436 208'/>
+  <path class='ln hot3' d='M200 270 C 300 270 380 240 436 224'/>
+  <path class='ln hot4' d='M200 360 C 300 360 380 280 436 240'/>
+  <path class='ln out' d='M524 200 C 600 160 650 150 700 140'/>
+  <path class='ln out' d='M524 222 C 600 210 650 205 700 205'/>
+  <path class='ln out' d='M524 236 C 600 260 650 270 700 268'/>
+
+  <circle class='ring' cx='480' cy='215' r='54'/>
+  <circle class='ring r2' cx='480' cy='215' r='54'/>
+  <circle class='ring r3' cx='480' cy='215' r='54'/>
+  <circle class='core' cx='480' cy='215' r='46' fill='#123D32'/>
+  <circle cx='480' cy='215' r='38' fill='#17866A' opacity='.16'/>
+  <text x='480' y='211' text-anchor='middle' fill='#F7F8F5' font-size='13'
+        font-weight='700'>RT-05</text>
+  <text x='480' y='226' text-anchor='middle' fill='#9BD8C3' font-size='8'>
+        Intelligence Engine</text>
+
+  <g>
+   <rect x='700' y='50' width='240' height='330' rx='16' fill='#fff'
+         stroke='#E2E7E2'/>
+   <rect x='712' y='50' width='60' height='3' rx='2' fill='#17866A'/>
+   <rect x='774' y='50' width='30' height='3' rx='2' fill='#E7A23B'/>
+   <text x='716' y='80' font-size='15' font-weight='700' fill='#123D32'>
+        Retail Intelligence</text>
+   <g transform='translate(842,62)'>
+     <rect x='0' y='0' width='9' height='7' fill='#17866A'/>
+     <rect x='10' y='0' width='9' height='7' fill='#E7A23B'/>
+     <rect x='20' y='0' width='9' height='7' fill='#17866A'/>
+     <rect x='30' y='0' width='9' height='7' fill='#E7A23B'/>
+     <rect x='2' y='9' width='34' height='20' rx='2' fill='none'
+           stroke='#202824' stroke-width='1.6'/>
+     <rect x='6' y='13' width='10' height='12' fill='#89938D'/>
+     <rect x='20' y='13' width='12' height='12' fill='#F7F8F5'
+           stroke='#89938D'/>
+   </g>
+   <g class='mini m1'>
+    <rect x='716' y='112' width='104' height='52' rx='10' fill='#fff'
+          stroke='#EEF1EC'/>
+    <circle cx='736' cy='138' r='9' fill='#F7F8F5'/>
+    <circle cx='736' cy='138' r='4' fill='none' stroke='#17866A'
+            stroke-width='1.8'/>
+    <text x='752' y='143' font-size='11.5' font-weight='600'
+          fill='#123D32'>Issue Intel.</text>
+   </g>
+   <g class='mini m2'>
+    <rect x='828' y='112' width='104' height='52' rx='10' fill='#fff'
+          stroke='#EEF1EC'/>
+    <rect x='730' y='0' width='0' height='0'/>
+    <g transform='translate(832,132)'>
+      <rect x='0' y='0' width='9' height='6' fill='#17866A'/>
+      <rect x='10' y='0' width='9' height='6' fill='#E7A23B'/>
+      <rect x='2' y='8' width='15' height='9' fill='none' stroke='#202824'
+            stroke-width='1.4'/>
+    </g>
+    <text x='846' y='143' font-size='11.5' font-weight='600'
+          fill='#123D32'>Store Intel.</text>
+   </g>
+   <g class='mini m3'>
+    <rect x='716' y='174' width='104' height='52' rx='10' fill='#fff'
+          stroke='#EEF1EC'/>
+    <path d='M736 128 v14 M730 134 l6 6 6 -6' stroke='#E7A23B'
+          stroke-width='2' fill='none' transform='translate(0,14)'/>
+    <text x='752' y='167' font-size='11.5' font-weight='600'
+          fill='#123D32'>Emerging</text>
+    <text x='752' y='180' font-size='11.5' font-weight='600'
+          fill='#123D32'>Signals</text>
+   </g>
+   <g class='mini m4'>
+    <rect x='828' y='174' width='104' height='52' rx='10' fill='#fff'
+          stroke='#EEF1EC'/>
+    <path d='M846 196 h14 M858 190 l6 6 -6 6 M852 202 v8' stroke='#17866A'
+          stroke-width='2' fill='none'/>
+    <text x='846' y='219' font-size='11.5' font-weight='600'
+          fill='#123D32'>Router</text>
+   </g>
+   <g class='mini m5'>
+    <rect x='716' y='236' width='216' height='52' rx='10' fill='#fff'
+          stroke='#EEF1EC'/>
+    <rect x='730' y='250' width='16' height='20' rx='2' fill='none'
+          stroke='#17866A' stroke-width='1.8'/>
+    <path d='M734 256 h8 M734 261 h8' stroke='#17866A' stroke-width='1.4'/>
+    <text x='756' y='266' font-size='11.5' font-weight='600'
+          fill='#123D32'>Weekly Brief — one page per region</text>
+   </g>
+   <text x='716' y='316' font-size='10' fill='#89938D'>60 stores · 5 regions
+    · 26 reporting weeks</text>
+  </g>
+
+  <circle class='part d1' r='3.4'/>
+  <circle class='part d2' r='3.4'/>
+  <circle class='part d3' r='3.4'/>
+  <circle class='part d4' r='3.4'/>
+  <circle class='partr e1' r='3.4'/>
+  <circle class='partr e2' r='3.4'/>
+  <circle class='partr e3' r='3.4'/>
+ </svg>
 </div>
 """
     st.html(ANIM)
@@ -406,18 +455,13 @@ if page == "Home":
     with cA:
         with st.container(border=True):
             st.markdown("**Scattered signals**")
-            st.caption("The same freezer failure can arrive as a call-centre "
-                       "transcript, an angry app rating, a shift note and a "
-                       "public review — in four languages and four tones. "
-                       "Separately, each is noise; recurring concerns stay "
-                       "invisible until spoilage reports surface them.")
+            st.caption("The same incident arrives as four unalike messages — "
+                       "and stays invisible.")
     with cB:
         with st.container(border=True):
             st.markdown("**One intelligence stream**")
-            st.caption("RT-05 classifies every record once — issue type, "
-                       "severity and actionability — resolves the store it "
-                       "belongs to, and rolls the signals up into store, "
-                       "regional and weekly views management can act on.")
+            st.caption("Classified once, resolved to a store, rolled up to "
+                       "management views.")
     st.subheader("How RT-05 works", anchor=False,
                  icon=":material/route:")
     steps = [("LISTEN", ":material/hearing:",
@@ -437,23 +481,17 @@ if page == "Home":
                  icon=":material/widgets:")
     caps = [
         ("Weekly Brief", "Regional reports",
-         "A generated one-page brief per region per week with quotes, owners "
-         "and trend arrows."),
+         "One page per region, every week."),
         ("Emerging Signals", "Emerging alerts",
-         "Causal early-warning flags per store and issue type, with cited "
-         "same-week evidence."),
+         "Store-level warnings with evidence."),
         ("Feedback Stream", "Feedback explorer and Ingest",
-         "Search the classified stream, and import fresh weekly CSV feedback "
-         "through the same pipeline."),
+         "Search and import feedback."),
         ("Store Intelligence", "Store intelligence",
-         "Directory, per-store analysis, issue and severity mix, weekly "
-         "trends and verbatim samples."),
+         "Directory, trends and risk."),
         ("Action Router", "Action centre",
-         "Issues routed to owning departments under one stated escalation "
-         "rule."),
+         "Owners and escalation rules."),
         ("Evaluation", "Model trust centre",
-         "Official scorer metrics and the precision statement, with nothing "
-         "invented."),
+         "Official scorer metrics."),
     ]
     c1, c2, c3 = st.columns(3, gap="medium")
     for col, batch in zip((c1, c2, c3),
