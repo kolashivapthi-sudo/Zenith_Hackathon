@@ -1,6 +1,6 @@
 """Phase 4: causal emerging-issue detector for the R5 engine.
 
-Core:   detect_week(res, cal, asof, top_k, recent) -> (flag dicts, week_start)
+Core:   detect_week(res, cal, asof, top_k) -> (flag dicts, week_start)
 CLI:    python FULL_CODE/detect.py --feedback {feedback} --as-of {asof} --out {out}
 
 Causality: only rows with created_at <= the Sunday 23:59:59 of the week that
@@ -70,7 +70,7 @@ def _week_end(cal: pd.DataFrame, week_start: str) -> pd.Timestamp:
 
 
 def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
-                top_k: int = TOP_K, recent: set | None = None):
+                top_k: int = TOP_K):
     day = pd.Timestamp(asof)
     starts = pd.to_datetime(cal.week_start)
     pos = int((starts <= day).values.nonzero()[0].max())

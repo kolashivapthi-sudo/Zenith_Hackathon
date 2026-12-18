@@ -83,7 +83,7 @@ def prep(fb: pd.DataFrame, stores: pd.DataFrame, cal: pd.DataFrame) -> pd.DataFr
         res[column] = res.store_id_eff.map(exposed_stores[column].to_dict())
     res["exposure_basis"] = res["exposure_basis"].fillna("unavailable")
     res["created_at"] = pd.to_datetime(res.created_at)
-    monday = res.created_at - pd.to_timedelta(res.created_at.dt.weekday, unit="D")
+    monday = res.created_at - pd.to_timedelta(res.created_at.dt.day_of_week, unit="D")
     res["week_start"] = monday.dt.strftime("%Y-%m-%d")
     assert res.week_start.isin(set(cal.week_start)).all()
     res["norm_text"] = normalise(res.text)
@@ -189,11 +189,11 @@ def classify_texts(texts, store_ids=None, channels=None, data_dir=None):
         modes = (lj.groupby("issue_type_id").severity
                  .agg(lambda s: s.value_counts().index[0]).to_dict())
         cache[key] = (fe, model, severity_floor_map(tax), modes,
-                      build_store_tables(stores), set(stores.store_id),
+                      build_store_tables(stores),
                       fit_actionable(lj.norm_text.values,
                                      lj.actionable.astype(int).values,
                                      lj.channel.values))
-    fe, model, floors, modes, tables, known_ids, fa = cache[key]
+    fe, model, floors, modes, tables, fa = cache[key]
 
     frame = pd.DataFrame({
         "feedback_id": [f"ING-{i}" for i in range(len(texts))],
