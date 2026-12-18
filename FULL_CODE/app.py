@@ -278,7 +278,8 @@ if page == "Overview":
 # ------------------------------------------------------- store intelligence
 elif page == "Store intelligence":
     st.title("Store intelligence", anchor=False, icon=":material/storefront:")
-    st.caption("Store-level issue pressure for the selected reporting week.")
+    st.caption("Store-level issue pressure, directory and drill-down for the "
+               "selected reporting week.")
     ws = week_selector("Reporting week")
     st.caption(week_dates(ws))
     s = sagg[(sagg.week_start == ws) & (sagg.actionable == "1")].copy()
@@ -320,6 +321,146 @@ elif page == "Store intelligence":
         st.dataframe(show[["name", "region", "format", "reports", "hi", "sev", "risk"]],
                      hide_index=True,
                      alt="Store-level actionable reports and risk tiers for the week")
+
+    st.divider()
+    st.subheader("Store directory and drill-down", anchor=False,
+                 icon=":material/troubleshoot:")
+    st.caption("All 60 verified Saffron stores with a searchable, sortable "
+               "feedback table; pick a store for its own analysis. Views below "
+               "respect the week-range filter.")
+    li = week_labels.index(label_of[ws])
+    c_from, c_to = st.columns(2, gap="medium")
+    with c_from:
+        i_from = st.selectbox("From week", week_labels, index=max(0, li - 3),
+                              key="store_from")
+    with c_to:
+        i_to = st.selectbox("To week", week_labels, index=li, key="store_to")
+    i_from, i_to = min(i_from, i_to), max(i_from, i_to)
+    ws_from, ws_to = ws_of[week_labels[i_from]], ws_of[week_labels[i_to]]
+    in_range = cal.week_start.tolist()
+    in_range = in_range[in_range.index(ws_from):in_range.index(ws_to) + 1]
+    st.caption(f"Filter active: {label_of[ws_from]} to {label_of[ws_to]} "
+               f"({ws_from} to {ws_to})")
+
+    rng = sagg[(sagg.week_start.isin(set(in_range)))].copy()
+    summ = (rng.groupby(["store_id", "issue_type_id", "severity", "actionable"])
+            .n.sum().reset_index())
+    dir_rows = []
+    for sid, grp in summ.groupby("store_id"):
+        act = grp[grp.actionable == "1"]
+        dir_rows.append({
+            "store_id": sid, "store": store_name.get(sid, sid),
+            "region": store_region.get(sid, "?"),
+            "format": store_format.get(sid, "?"),
+            "records": int(grp.n.sum()),
+            "actionable": int(act.n.sum()),
+            "high or critical": int(act[act.severity.isin(["high", "critical"])].n.sum()),
+            "severity score": int(sum(int(r.n) * SEV_W.get(r.severity, 1)
+                                      for r in act.itertuples())),
+        })
+    directory = stores[["store_id", "store_name", "city", "state", "region",
+                        "format", "size_sqft", "avg_weekly_footfall"]].copy()
+    directory = directory.merge(pd.DataFrame(dir_rows), on="store_id", how="left")
+    for col in ["records", "actionable", "high or critical", "severity score"]:
+        directory[col] = directory[col].fillna(0).astype(int)
+    q = st.text_input("Search stores",
+                      help="Filter by store name, city, region or store id.")
+    view = directory.copy()
+    if q:
+        needle = q.lower()
+        view = view[view.apply(lambda r: needle in " ".join(
+            str(r[c]) for c in ("store_name", "city", "state", "region",
+                               "store_id")).lower(), axis=1)]
+    st.caption(f"{len(view)} of {len(directory)} stores shown; column headers "
+               "sort the table.")
+    st.dataframe(view[["store_name", "city", "region", "format", "size_sqft",
+                       "avg_weekly_footfall", "records", "actionable",
+                       "high or critical", "severity score"]],
+                 hide_index=True,
+                 column_config={"size_sqft": st.column_config.NumberColumn(
+                     "size (sqft)", format="%d")},
+                 alt="Store directory with feedback and severity summary for the "
+                     "selected weeks")
+
+    pick = st.selectbox("Analyse a store",
+                        sorted(directory.store_name.tolist()))
+    sid = directory.loc[directory.store_name == pick, "store_id"].iloc[0]
+    st.caption(f"{pick} · {store_region.get(sid, '?')} region · "
+               f"{store_format.get(sid, '?')} format · {week_dates(ws_from)} "
+               f"to {ws_to}")
+    one = summ[summ.store_id == sid]
+    one_act = one[one.actionable == "1"]
+    with st.container(horizontal=True):
+        st.metric("Records in range", int(one.n.sum()), border=True)
+        st.metric("Actionable", int(one_act.n.sum()), border=True)
+        st.metric("High or critical",
+                  int(one_act[one_act.severity.isin(["high", "critical"])].n.sum()),
+                  border=True)
+        st.metric("Issue types",
+                  int(one_act.issue_type_id.nunique()), border=True)
+
+    drill = one_act.groupby("issue_type_id").n.sum().sort_values(ascending=False)
+    d1, d2 = st.columns(2, gap="medium")
+    with d1:
+        with st.container(border=True):
+            st.markdown("**Issue distribution**")
+            st.caption("Actionable records by issue category, selected weeks")
+            dist = pd.DataFrame({"name": [tname.get(i, i) for i in drill.index],
+                                 "value": drill.values.astype(int)})
+            if len(dist):
+                hbar(dist, alt=f"Issue mix for {pick}; largest is {dist.iloc[0].name}")
+            else:
+                st.caption("No actionable records for this store in range.")
+    with d2:
+        with st.container(border=True):
+            st.markdown("**Severity breakdown**")
+            st.caption("All records for this store, selected weeks")
+            sev_counts = one.groupby("severity").n.sum()
+            rows = [(s_.title(), int(sev_counts.get(s_, 0)), SEV_COLOR[s_])
+                    for s_ in ["critical", "high", "medium", "low"]]
+            if sum(v for _, v, _ in rows):
+                donut(rows, alt=f"Severity mix for {pick}; "
+                                f"{rows[0][1]} critical records")
+            else:
+                st.caption("No records for this store in range.")
+
+    with st.container(border=True):
+        st.markdown("**Weekly feedback trend**")
+        st.caption("All records and actionable records per week for this store")
+        wkl = one.groupby("week_start").n.sum()
+        wka = one_act.groupby("week_start").n.sum()
+        trend = pd.DataFrame({
+            "week": [label_of[w] for w in in_range],
+            "all records": [int(wkl.get(w, 0)) for w in in_range],
+            "actionable": [int(wka.get(w, 0)) for w in in_range]})
+        weekly_line(trend.rename(columns={"all records": "value"}), "value",
+                    alt=f"Weekly record volume for {pick} across the filtered weeks")
+
+    with st.container(border=True):
+        st.markdown("**Original feedback samples**")
+        st.caption("Verbatim customer and staff feedback for this store in the "
+                   "selected weeks"
+                   + ("" if FULL else
+                      " (cloud demo mode shows the flagged-evidence subset)"))
+        if FULL:
+            pool = m[(m.store_id_eff == sid) & m.week_start.isin(set(in_range))]
+            samples = pool.sort_values("text").head(12)[
+                ["created_at", "channel", "rating", "text"]]
+        else:
+            locality = pick.split()[-1].lower()
+            pool = ev[ev.store_id == sid]
+            extra = ev[(ev.store_id == "") & ev.text.str.lower().str.contains(
+                locality, regex=False)]
+            samples = pd.concat([pool, extra]).sort_values("created_at").head(12)[
+                ["created_at", "channel", "rating", "text"]]
+        if len(samples):
+            st.dataframe(samples, hide_index=True,
+                         column_config={"text": st.column_config.TextColumn(
+                             "Feedback text", width="large")},
+                         alt=f"Verbatim feedback samples for {pick} in range")
+        else:
+            st.caption("No verbatim records available for this store in range.")
+
 
 # ---------------------------------------------------------- emerging alerts
 elif page == "Emerging alerts":
