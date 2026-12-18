@@ -194,16 +194,37 @@ def metric_delta(ws: str, value_fn) -> tuple[int | None, str]:
 
 # ----------------------------------------------------------------- home page
 if page == "Home":
-    st.markdown(
-        "<div style='text-align:center;margin-top:1rem'>"
-        "<div style='font-size:2.6rem;font-weight:700;color:#202824;"
-        "line-height:1.15'>Behind every customer complaint is an "
-        "opportunity to improve.</div>"
-        "<div style='font-size:1.05rem;color:#89938D;max-width:44rem;"
-        "margin:0.9rem auto 0'>Bring every feedback signal together. "
-        "Discover what customers are experiencing. Understand where "
-        "attention is needed.</div></div>",
-        unsafe_allow_html=True)
+    HERO = """
+<div class='rt-hero'>
+ <style>
+  .rt-hero{text-align:center;padding:2.4rem 1rem .8rem}
+  .rt-kicker{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;
+    color:#17866A;font-weight:600}
+  .rt-h1{font-size:2.7rem;font-weight:700;color:#202824;line-height:1.12;
+    margin:.5rem auto .8rem;max-width:46rem}
+  .rt-w{display:inline-block;opacity:0;transform:translateY(16px);
+    animation:rt-word .85s cubic-bezier(.2,.7,.2,1) forwards}
+  .rt-w.d2{animation-delay:.35s}.rt-w.d3{animation-delay:.55s}
+  .rt-w.d4{animation-delay:.75s}.rt-w.d5{animation-delay:.95s}
+  .rt-w.d6{animation-delay:1.15s}
+  .rt-sub{font-size:1.05rem;color:#89938D;max-width:40rem;margin:0 auto;
+    opacity:0;animation:rt-word .9s 1.25s ease forwards}
+  @keyframes rt-word{to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.rt-hero *{animation:none!important}
+    .rt-w,.rt-sub{opacity:1;transform:none}}
+ </style>
+ <div class='rt-kicker'>RT-05 · Retail feedback analytics</div>
+ <div class='rt-h1'>
+  <span class='rt-w'>Every</span> <span class='rt-w d2'>voice</span>
+  <span class='rt-w d3'>matters.</span><br/>
+  <span class='rt-w d4'>Every</span> <span class='rt-w d5'>insight</span>
+  <span class='rt-w d6'>counts.</span>
+ </div>
+ <div class='rt-sub'>Turn scattered customer feedback into clarity,
+  intelligence and meaningful retail action.</div>
+</div>
+"""
+    st.html(HERO)
     _, cta, _ = st.columns([2, 1, 2])
     if cta.button("Explore dashboard", type="primary",
                   icon=":material/arrow_forward:", use_container_width=True,
@@ -211,52 +232,113 @@ if page == "Home":
         st.session_state["top_nav"] = "Overview"
         st.rerun()
     ANIM = """
-<div class='rt-scene'>
-  <style>
-   .rt-scene{display:grid;grid-template-columns:220px 1fr 300px;gap:1rem;
-     align-items:stretch;margin:1.25rem 0;font-family:Inter,system-ui,sans-serif}
-   .rt-col{display:flex;flex-direction:column;justify-content:space-between;
-     gap:0.75rem}
-   .rt-card{background:#fff;border:1px solid #E2E7E2;border-radius:12px;
-     padding:0.7rem 0.85rem;box-shadow:0 1px 2px rgba(32,40,36,0.05);
-     animation:rt-in .7s ease both}
-   .rt-card:nth-child(1){animation-delay:.05s}.rt-card:nth-child(2){animation-delay:.15s}
-   .rt-card:nth-child(3){animation-delay:.25s}.rt-card:nth-child(4){animation-delay:.35s}
-   .rt-ic{width:26px;height:26px;border-radius:8px;background:#F7F8F5;display:flex;
-     align-items:center;justify-content:center;font-size:15px}
-   .rt-t{font-size:0.92rem;font-weight:600;color:#202824}
-   .rt-s{font-size:0.72rem;color:#89938D;margin-top:2px}
-   .rt-node{animation:rt-in .7s .45s ease both}
-   .rt-panel{background:#fff;border:1px solid #E2E7E2;border-radius:14px;
-     padding:0.9rem;animation:rt-in .7s .55s ease both;display:flex;
-     flex-direction:column;gap:0.6rem}
-   .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
-   .rt-mini{border:1px solid #EEF1EC;border-radius:10px;padding:0.5rem 0.6rem;
-     background:#fff}
-   .rt-mt{font-size:0.78rem;font-weight:600;color:#123D32}
-   .rt-md{font-size:0.66rem;color:#89938D;margin-top:2px}
-   .rt-h{font-size:1rem;font-weight:700;color:#123D32}
-   @keyframes rt-in{from{opacity:0;transform:translateY(10px)}
-     to{opacity:1;transform:none}}
-   @keyframes rt-dash{to{stroke-dashoffset:-40}}
-   @keyframes rt-pulse{0%,100%{r:54;opacity:.35}50%{r:62;opacity:.12}}
-   @keyframes rt-l{from{transform:translateX(0)}to{transform:translateX(118px)}}
-   @keyframes rt-r{from{transform:translateX(0)}to{transform:translateX(-96px)}}
-   .rt-ln{stroke:#17866A;stroke-width:1.6;stroke-dasharray:3 6;
-     animation:rt-dash 2.4s linear infinite}
-   .rt-ring{fill:none;stroke:#17866A;animation:rt-pulse 3s ease-in-out infinite}
-   .rt-dot{fill:#17866A;animation:rt-l 2.8s linear infinite}
-   .rt-dotr{fill:#E7A23B;animation:rt-r 2.8s linear infinite}
-   .rt-dot.d2{animation-delay:.7s}.rt-dot.d3{animation-delay:1.4s}
-   .rt-dot.d4{animation-delay:2.1s}.rt-dotr.d2{animation-delay:.9s}
-   .rt-dotr.d3{animation-delay:1.8s}
-   @media (max-width:900px){.rt-scene{grid-template-columns:1fr}}
-   @media (prefers-reduced-motion:reduce){.rt-scene *{animation:none!important}}
-  </style>
+<div class='rt-stage'>
+ <style>
+  .rt-stage{position:relative;border-radius:18px;padding:1.4rem 1.2rem;
+    background:
+      radial-gradient(600px 300px at 18% 12%, rgba(23,134,106,.07),
+        transparent 60%),
+      radial-gradient(500px 320px at 82% 84%, rgba(231,162,59,.06),
+        transparent 62%),
+      #F7F8F5;
+    border:1px solid #E2E7E2}
+  .rt-scene{display:grid;grid-template-columns:215px 1fr 305px;gap:1rem;
+    align-items:stretch}
+  .rt-col{display:flex;flex-direction:column;justify-content:space-between;
+    gap:.7rem}
+  .rt-card{position:relative;background:#fff;border:1px solid #E2E7E2;
+    border-radius:14px;padding:.72rem .85rem;
+    box-shadow:0 2px 6px rgba(32,40,36,.06);
+    animation:rt-in .7s ease both, rt-float 6s ease-in-out infinite}
+  .rt-card:nth-child(1){animation-delay:.05s,0s}
+  .rt-card:nth-child(2){animation-delay:.16s,1.2s}
+  .rt-card:nth-child(3){animation-delay:.27s,2.4s}
+  .rt-card:nth-child(4){animation-delay:.38s,3.6s}
+  .rt-card::after{content:'';position:absolute;inset:0;border-radius:14px;
+    pointer-events:none;opacity:0;
+    box-shadow:0 0 0 2px rgba(23,134,106,.35),0 0 22px rgba(23,134,106,.18);
+    animation:rt-glow 7.2s ease-in-out infinite}
+  .rt-card:nth-child(1)::after{animation-delay:.4s}
+  .rt-card:nth-child(2)::after{animation-delay:2.2s}
+  .rt-card:nth-child(3)::after{animation-delay:4s}
+  .rt-card:nth-child(4)::after{animation-delay:5.8s}
+  .rt-ic{width:28px;height:28px;border-radius:9px;background:#F7F8F5;
+    display:flex;align-items:center;justify-content:center;font-size:16px}
+  .rt-t{font-size:.92rem;font-weight:600;color:#202824}
+  .rt-s{font-size:.72rem;color:#89938D;margin-top:2px}
+  .rt-node{animation:rt-in .7s .5s ease both}
+  .rt-panel{background:#fff;border:1px solid #E2E7E2;border-radius:16px;
+    padding:.95rem;display:flex;flex-direction:column;gap:.6rem;
+    box-shadow:0 2px 8px rgba(32,40,36,.05);
+    animation:rt-in .7s .6s ease both}
+  .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .rt-mini{position:relative;overflow:hidden;border:1px solid #EEF1EC;
+    border-radius:11px;padding:.55rem .62rem;background:#fff;
+    animation:rt-in .65s ease both}
+  .rt-mini:nth-child(1){animation-delay:.9s}.rt-mini:nth-child(2){animation-delay:1.05s}
+  .rt-mini:nth-child(3){animation-delay:1.2s}.rt-mini:nth-child(4){animation-delay:1.35s}
+  .rt-mini:nth-child(5){animation-delay:1.5s}
+  .rt-mini::before{content:'';position:absolute;top:0;left:-60%;width:45%;
+    height:100%;background:linear-gradient(115deg,transparent,
+      rgba(231,162,59,.16),transparent);animation:rt-sweep 5.5s ease-in-out infinite}
+  .rt-mini:nth-child(2)::before{animation-delay:1.1s}
+  .rt-mini:nth-child(3)::before{animation-delay:2.2s}
+  .rt-mini:nth-child(4)::before{animation-delay:3.3s}
+  .rt-mini:nth-child(5)::before{animation-delay:4.4s}
+  .rt-mt{font-size:.78rem;font-weight:600;color:#123D32}
+  .rt-md{font-size:.66rem;color:#89938D;margin-top:2px}
+  .rt-h{font-size:1rem;font-weight:700;color:#123D32}
+  .rt-topline{height:3px;border-radius:3px;background:linear-gradient(90deg,
+    #17866A,#E7A23B)}
+  @keyframes rt-in{from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:none}}
+  @keyframes rt-float{0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-5px)}}
+  @keyframes rt-glow{0%,18%,100%{opacity:0}8%{opacity:1}}
+  @keyframes rt-sweep{0%,64%,100%{transform:translateX(0)}
+    82%{transform:translateX(260%)}}
+  @keyframes rt-dash{to{stroke-dashoffset:-44}}
+  @keyframes rt-lane{0%,12%,100%{stroke-opacity:.28;stroke-width:1.6}
+    6%{stroke-opacity:1;stroke-width:2.6}}
+  @keyframes rt-ring{0%{transform:scale(.92);opacity:.5}
+    70%{transform:scale(1.18);opacity:0}100%{opacity:0}}
+  @keyframes rt-core{0%,100%{filter:drop-shadow(0 0 6px rgba(23,134,106,.35))}
+    50%{filter:drop-shadow(0 0 14px rgba(23,134,106,.6))}}
+  @keyframes rt-l{from{transform:translateX(0)}to{transform:translateX(116px)}}
+  @keyframes rt-r{from{transform:translateX(0)}to{transform:translateX(-94px)}}
+  .rt-ln{stroke:#17866A;stroke-width:1.6;stroke-dasharray:3 7;
+    stroke-opacity:.28;animation:rt-dash 2.6s linear infinite}
+  .rt-ln.hot1{animation:rt-dash 2.6s linear infinite,
+    rt-lane 7.2s .4s ease-in-out infinite}
+  .rt-ln.hot2{animation:rt-dash 2.6s linear infinite,
+    rt-lane 7.2s 2.2s ease-in-out infinite}
+  .rt-ln.hot3{animation:rt-dash 2.6s linear infinite,
+    rt-lane 7.2s 4s ease-in-out infinite}
+  .rt-ln.hot4{animation:rt-dash 2.6s linear infinite,
+    rt-lane 7.2s 5.8s ease-in-out infinite}
+  .rt-ring{fill:none;stroke:#17866A;transform-origin:120px 268px;
+    animation:rt-ring 3.4s ease-out infinite}
+  .rt-ring.r2{animation-delay:1.1s}.rt-ring.r3{animation-delay:2.2s}
+  .rt-core{animation:rt-core 3s ease-in-out infinite}
+  .rt-dot{fill:#17866A;animation:rt-l linear infinite}
+  .rt-dot.p1{animation-duration:2.7s;animation-delay:.4s}
+  .rt-dot.p2{animation-duration:3.2s;animation-delay:2.2s}
+  .rt-dot.p3{animation-duration:2.9s;animation-delay:4s}
+  .rt-dot.p4{animation-duration:3.5s;animation-delay:5.8s}
+  .rt-dotr{fill:#E7A23B;animation:rt-r linear infinite}
+  .rt-dotr.q1{animation-duration:2.8s;animation-delay:1.6s}
+  .rt-dotr.q2{animation-duration:3.3s;animation-delay:3.1s}
+  .rt-dotr.q3{animation-duration:3s;animation-delay:4.6s}
+  @media (max-width:900px){.rt-scene{grid-template-columns:1fr}
+    .rt-node svg{max-height:320px}}
+  @media (prefers-reduced-motion:reduce){.rt-stage *{animation:none!important}
+    .rt-card,.rt-mini,.rt-panel,.rt-node{opacity:1!important;transform:none!important}}
+ </style>
+ <div class='rt-scene'>
   <div class='rt-col'>
     <div class='rt-card'><div class='rt-ic'>&#128222;</div>
       <div class='rt-t'>Customer Calls</div>
-      <div class='rt-s'>Call-centre transcripts, IST</div></div>
+      <div class='rt-s'>Call-centre transcripts</div></div>
     <div class='rt-card'><div class='rt-ic'>&#128241;</div>
       <div class='rt-t'>In-app Feedback</div>
       <div class='rt-s'>Ratings and comments</div></div>
@@ -269,33 +351,37 @@ if page == "Home":
   </div>
   <div class='rt-node'>
    <svg viewBox='0 0 240 520' width='100%' height='520' role='img'
-        aria-label='Four feedback channels flowing into the RT-05 intelligence
-        engine, which routes results into retail intelligence outputs'>
-    <line class='rt-ln' x1='4' y1='92' x2='96' y2='236'/>
-    <line class='rt-ln' x1='4' y1='216' x2='96' y2='258'/>
-    <line class='rt-ln' x1='4' y1='340' x2='96' y2='280'/>
-    <line class='rt-ln' x1='4' y1='466' x2='96' y2='302'/>
+        aria-label='Illustrative animation: four feedback channels flow into
+        the RT-05 intelligence engine, which produces retail intelligence
+        outputs. No live data is processed by this animation.'>
+    <line class='rt-ln hot1' x1='4' y1='92' x2='96' y2='236'/>
+    <line class='rt-ln hot2' x1='4' y1='216' x2='96' y2='258'/>
+    <line class='rt-ln hot3' x1='4' y1='340' x2='96' y2='280'/>
+    <line class='rt-ln hot4' x1='4' y1='466' x2='96' y2='302'/>
     <line class='rt-ln' x1='144' y1='262' x2='236' y2='200'/>
     <line class='rt-ln' x1='144' y1='278' x2='236' y2='330'/>
     <circle class='rt-ring' cx='120' cy='268' r='54'/>
-    <circle cx='120' cy='268' r='46' fill='#123D32'/>
-    <circle cx='120' cy='268' r='38' fill='#17866A' opacity='0.18'/>
+    <circle class='rt-ring r2' cx='120' cy='268' r='54'/>
+    <circle class='rt-ring r3' cx='120' cy='268' r='54'/>
+    <circle class='rt-core' cx='120' cy='268' r='46' fill='#123D32'/>
+    <circle cx='120' cy='268' r='38' fill='#17866A' opacity='0.16'/>
     <text x='120' y='262' text-anchor='middle' fill='#F7F8F5'
           font-size='12' font-weight='700'>RT-05</text>
     <text x='120' y='278' text-anchor='middle' fill='#9BD8C3'
           font-size='8.5'>Intelligence</text>
     <text x='120' y='289' text-anchor='middle' fill='#9BD8C3'
           font-size='8.5'>Engine</text>
-    <circle class='rt-dot' cx='6' cy='92' r='3'/>
-    <circle class='rt-dot d2' cx='6' cy='216' r='3'/>
-    <circle class='rt-dot d3' cx='6' cy='340' r='3'/>
-    <circle class='rt-dot d4' cx='6' cy='466' r='3'/>
-    <circle class='rt-dotr' cx='234' cy='200' r='3'/>
-    <circle class='rt-dotr d2' cx='234' cy='262' r='3'/>
-    <circle class='rt-dotr d3' cx='234' cy='330' r='3'/>
+    <circle class='rt-dot p1' cx='6' cy='92' r='3'/>
+    <circle class='rt-dot p2' cx='6' cy='216' r='3'/>
+    <circle class='rt-dot p3' cx='6' cy='340' r='3'/>
+    <circle class='rt-dot p4' cx='6' cy='466' r='3'/>
+    <circle class='rt-dotr q1' cx='234' cy='200' r='3'/>
+    <circle class='rt-dotr q2' cx='234' cy='262' r='3'/>
+    <circle class='rt-dotr q3' cx='234' cy='330' r='3'/>
    </svg>
   </div>
   <div class='rt-panel'>
+    <div class='rt-topline'></div>
     <div class='rt-h'>Retail Intelligence</div>
     <div class='rt-grid'>
       <div class='rt-mini'><div class='rt-mt'>Issue Intelligence</div>
@@ -310,30 +396,44 @@ if page == "Home":
         <div class='rt-md'>One page per region</div></div>
     </div>
   </div>
+ </div>
 </div>
 """
     st.html(ANIM)
-    st.subheader("Why RT-05 matters", anchor=False,
+    st.subheader("Why feedback intelligence matters", anchor=False,
                  icon=":material/lightbulb:")
-    st.caption("Customer and staff feedback arrives scattered across calls, "
-               "app comments, shift notes and online reviews, in mixed "
-               "languages and messy text. RT-05 brings those signals into one "
-               "classified stream, so real operational problems surface early "
-               "instead of staying buried in noise.")
-    steps = [("Listen", ":material/hearing:",
+    cA, cB = st.columns(2, gap="medium")
+    with cA:
+        with st.container(border=True):
+            st.markdown("**Scattered signals**")
+            st.caption("The same freezer failure can arrive as a call-centre "
+                       "transcript, an angry app rating, a shift note and a "
+                       "public review — in four languages and four tones. "
+                       "Separately, each is noise; recurring concerns stay "
+                       "invisible until spoilage reports surface them.")
+    with cB:
+        with st.container(border=True):
+            st.markdown("**One intelligence stream**")
+            st.caption("RT-05 classifies every record once — issue type, "
+                       "severity and actionability — resolves the store it "
+                       "belongs to, and rolls the signals up into store, "
+                       "regional and weekly views management can act on.")
+    st.subheader("How RT-05 works", anchor=False,
+                 icon=":material/route:")
+    steps = [("LISTEN", ":material/hearing:",
               "Every channel and record enters one stream."),
-             ("Analyse", ":material/manage_search:",
+             ("ANALYSE", ":material/manage_search:",
               "Issue type, severity and actionability are assigned."),
-             ("Understand", ":material/psychology:",
+             ("UNDERSTAND", ":material/psychology:",
               "Store, regional and trend views explain what is happening."),
-             ("Act", ":material/bolt:",
+             ("ACT", ":material/bolt:",
               "Routing, briefs and early warnings drive the fix.")]
     with st.container(horizontal=True):
         for t, ic, d in steps:
             with st.container(border=True):
                 st.markdown(f"{ic} **{t}**")
                 st.caption(d)
-    st.subheader("Existing capabilities", anchor=False,
+    st.subheader("Explore the platform", anchor=False,
                  icon=":material/widgets:")
     caps = [
         ("Weekly Brief", "Regional reports",
@@ -363,6 +463,8 @@ if page == "Home":
                 with st.container(border=True):
                     st.markdown(f"**{name}** · {module}")
                     st.caption(desc)
+    st.subheader("Product philosophy", anchor=False,
+                 icon=":material/format_quote:")
     st.markdown("> Listen beyond the numbers. Discover what needs to change.")
     st.caption("Verified on this project's data and official evaluator: "
                "39,769 feedback records across 26 weeks classified end to "
