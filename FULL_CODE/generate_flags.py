@@ -35,8 +35,7 @@ def main(data_dir: Path | None = None, out_path: Path | None = None) -> None:
         rows.extend(flags)
     out = pd.DataFrame(rows, columns=["as_of_week_start", "store_id",
                                       "issue_type_id", "confidence",
-                                      "evidence_feedback_ids",
-                                      "normalisation_basis"])
+                                      "evidence_feedback_ids"])
     out.to_csv(out_file, index=False)
     cmd = "python FULL_CODE/detect.py --feedback {feedback} --as-of {asof} --out {out}\n"
     (ROOT / "submission" / "detector_cmd.txt").write_text(cmd, encoding="utf-8")

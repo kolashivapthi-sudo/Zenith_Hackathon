@@ -120,11 +120,10 @@ def detect_week(res: pd.DataFrame, cal: pd.DataFrame, asof: str,
     scored = []
     for key in sorted(keys):
         store, itype = key
-        ids = list(dict.fromkeys(wk_conf.get(key, []) + wk_cue.get(key, [])[:3]))
+        ids = list(dict.fromkeys(wk_conf.get(key, []) + wk_cue.get(key, [])[:3])) \
+            if c >= MIN_EVID else list(wk_conf.get(key, []))
         c, cue = len(wk_conf.get(key, [])), len(wk_cue.get(key, []))
-        if len(ids) < MIN_EVID:
-            continue
-        if itype not in CUES and c < MIN_EVID:
+        if len(ids) < MIN_EVID or c < MIN_EVID:
             continue
         b = (len(pr_conf.get(key, [])) + 0.5 * len(pr_cue.get(key, []))) / n_prior_weeks
         exposure = exposure_map.get(store, {})
@@ -199,8 +198,7 @@ def main() -> None:
     flags, week_start = detect_week(res, cal, a.asof)
     out = pd.DataFrame(flags, columns=["as_of_week_start", "store_id",
                                        "issue_type_id", "confidence",
-                                       "evidence_feedback_ids",
-                                       "normalisation_basis"])
+                                       "evidence_feedback_ids"])
     out.to_csv(a.out, index=False)
     print(f"week {week_start}: wrote {len(out)} flags to {a.out}")
 
