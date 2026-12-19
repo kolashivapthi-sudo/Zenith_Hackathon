@@ -1,124 +1,225 @@
-# Saffron Pulse — R5 Voice-of-Store Engine
+# Saffron Pulse — RT-05 Voice-of-Store Engine
 
-Turning Saffron Retail's messy, multi-channel, multilingual feedback stream into a
-prioritised weekly action list routed to the right owner: every record classified
-(issue type, severity, actionable), causal early-warning flags per store and week
-with cited evidence, regional weekly briefs, department routing with a stated
-escalation rule, and a Streamlit command centre demo.
+**Team:** Zenith '26 · **Track:** RT-05 (Retail) · **Problem:** R5 — Turning store chatter into action.
 
-Team: Zenith '26 — track RT-05, problem R5.
+Saffron Pulse turns Saffron Retail's messy, multi-channel, multilingual feedback
+stream into a prioritised weekly action list routed to the right owner. It
+classifies every feedback record (issue type, severity, actionable flag),
+detects emerging store-level incidents causally with cited evidence, generates
+one-page regional weekly briefs, routes issues to owning departments under one
+stated escalation rule, and ships a Streamlit command centre (with an
+introductory landing page, store intelligence, emerging alerts, feedback
+explorer, action centre, regional reports, model trust centre and a CSV ingest
+page) for demonstration and real use.
 
-## Layout
+Everything the app displays comes from the same production pipeline that
+produces the scored submission files; no metric anywhere is invented.
+
+---
+
+## 1. What this project delivers
+
+| Deliverable (problem statement) | Where it lives |
+|---|---|
+| Per-record issue type, severity, actionable | `submission/R5_predictions.csv` (all 39,769 records) |
+| Emerging-issue flags with same-week evidence ids | `submission/R5_emerging_flags.csv` |
+| Runnable causal detector command | `submission/detector_cmd.txt` → `python FULL_CODE/detect.py --feedback {feedback} --as-of {asof} --out {out}` |
+| Weekly one-page brief per region (top issues, quotes, stores, trend) | `FULL_CODE/output/briefs/` (26 weeks × 5 regions) |
+| Routing to owning function + escalation rule | `FULL_CODE/output/routing.csv` and the app's Action centre |
+| Precision statement (quotable) | `FULL_CODE/output/precision_statement.md` and the Model trust centre page |
+| Incident de-duplication across channels (stretch goal) | identical texts are predicted once and counted once in briefs/aggregates |
+| Working product demo | `FULL_CODE/app.py` (Streamlit, nine views incl. landing page and Ingest) |
+
+## 2. Results snapshot (official evaluator, public labels)
+
+| Metric | Value |
+|---|---|
+| Issue-type macro-F1 | 1.0000 in-sample; 0.8364 on held-out later weeks |
+| Severity weighted-F1 | 0.7363 |
+| Actionable F1 | 0.9138 |
+| Classification score | 0.9125 |
+| Lead score | 0.6667 — public worked incident flagged **two weeks before** the naive detector |
+| Flag discipline | 2.54 flags/week average, flood factor 1.0, 32 of 33 flags evidence-valid |
+| **Primary score** | **0.8142** (baseline reference: 0.4808) |
+| Precision statement | 99.1% of escalated records and 99.6% of high/critical escalations truly actionable |
+
+Full experiment history with every score change: `FULL_CODE/EXPERIMENTS.md`.
+
+## 3. Repository layout
 
 ```
 project root/
-├── README.md            this file
-├── .gitignore           ignores data/, .venv/, models/, temp demo files
-├── .streamlit/          locked light theme for the demo app
-├── FULL_CODE/           all application source, tests and reference pack code
-│   ├── pipeline.py            classifier + severity/actionable rules + classify_texts
-│   ├── actionability.py       independent actionability conditions (PR #1)
-│   ├── store_resolver.py      store recovery from names/localities in text
-│   ├── detect.py              causal emerging-issue detector (jury command)
-│   ├── generate_flags.py      week-by-week flag regeneration
+├── README.md                 this file
+├── .gitignore                keeps data/, .venv/, models/, temp demo files out of git
+├── .streamlit/config.toml     locked light theme for the app
+├── FULL_CODE/
+│   ├── app.py                Streamlit command centre (landing page + 8 views)
+│   ├── pipeline.py           classifier, severity/actionable rules, classify_texts
+│   ├── actionability.py      independent actionability conditions (unit-tested)
+│   ├── store_resolver.py     store recovery from names/localities in text
+│   ├── store_normalization.py footfall/sqft exposure normalization
+│   ├── detect.py             causal emerging-issue detector (jury command)
+│   ├── generate_flags.py     week-by-week regeneration of the flags file
 │   ├── briefs.py             regional briefs, routing table, precision statement
-│   ├── make_demo_bundle.py    committed cloud-demo bundle builder
+│   ├── make_demo_bundle.py   committed cloud-demo bundle builder
 │   ├── make_next_week_demo.py synthetic next-week demo pack generator
-│   ├── app.py                 Streamlit UI (top nav incl. Ingest page)
-│   ├── run_checks.py          submission invariant suite (run before commits)
-│   ├── _ui_smoke.py           headless all-pages UI smoke test
-│   ├── _probe.py              detector debug helper
-│   ├── tests/                 unit tests (actionability)
-│   ├── demo/                  committed aggregates for the cloud deployment
-│   ├── output/                generated briefs, routing.csv, precision statement
-│   ├── evaluate.py            official scorer (moved here from the pack root)
-│   ├── baseline/              pack baseline (reference)
-│   ├── sample_submission/     pack sample submission (reference)
-│   ├── EXPERIMENTS.md         experiment log with evaluator numbers
-│   ├── FINDINGS.md            data reconnaissance notes
-│   └── PACK_README.md         original pack readme (reference)
+│   ├── run_checks.py         submission invariant suite (gate before commits)
+│   ├── _ui_smoke.py          headless all-pages app smoke test
+│   ├── _probe.py             detector debugging helper
+│   ├── tests/test_actionability.py   unit tests (8 cases)
+│   ├── demo/                 committed aggregates + cited evidence for the cloud app
+│   ├── output/               generated briefs, routing.csv, precision_statement.md
+│   ├── evaluate.py           official scorer (pack file, relocated here)
+│   ├── baseline/             pack baseline (reference)
+│   ├── sample_submission/    pack sample submission (reference)
+│   ├── EXPERIMENTS.md        experiment log with evaluator numbers
+│   ├── FINDINGS.md           data reconnaissance notes
+│   └── PACK_README.md        original pack readme (reference)
 └── submission/
-    ├── R5_predictions.csv      one predicted label per feedback record
-    ├── R5_emerging_flags.csv   weekly emerging-issue flags with evidence ids
-    └── detector_cmd.txt        one-line causal detector command
+    ├── R5_predictions.csv    one predicted row per feedback record
+    ├── R5_emerging_flags.csv weekly flags with evidence ids (official columns)
+    └── detector_cmd.txt      the exact one-line detector command
 ```
 
-## Getting the data
+## 4. Getting the data
 
-The pack's `data/` folder is deliberately git-ignored. Unzip
-`R5_Voice_of_Store_Engine.zip` next to this README so that
-`data/feedback.csv`, `data/feedback_labels_train.csv`,
-`data/emerging_incidents_train.csv`, `data/issue_taxonomy.csv`,
-`data/store_master.csv` and `data/week_calendar.csv` exist at the project root.
-The detector also reads every pack file only from the folder that contains the
-`--feedback` path.
+The pack's `data/` folder is deliberately **not** committed (competition rule).
+Unzip `R5_Voice_of_Store_Engine.zip` next to this README so these exist:
 
-## Environment
+```
+data/feedback.csv
+data/feedback_labels_train.csv
+data/emerging_incidents_train.csv
+data/issue_taxonomy.csv
+data/store_master.csv
+data/week_calendar.csv
+```
 
-Python 3.12 project venv created with `uv` (the scorer and classifier need only
-pandas, numpy and scikit-learn):
+The detector additionally reads every pack file only from the folder that
+contains the `--feedback` path, exactly as the jury's disguised-copy run
+requires.
 
-    uv venv --python 3.12 .venv
-    uv pip install --python .venv\Scripts\python.exe pandas numpy scikit-learn
-    uv pip install --python .venv\Scripts\python.exe streamlit plotly   # demo app only
+## 5. Environment setup
+
+Python 3.12 project venv (system Python 3.14 lacks some prebuilt wheels):
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe pandas numpy scikit-learn
+uv pip install --python .venv\Scripts\python.exe streamlit plotly   # app only
+```
 
 On a slow network set `UV_HTTP_TIMEOUT=600` first. No secrets, keys, virtual
-environments, models or pack data are committed.
+environments, model caches or pack data are committed anywhere in this repo.
 
-## Reproducing the submission
+## 6. Reproducing the submission end to end
 
-    .venv\Scripts\python.exe FULL_CODE\pipeline.py --data data --out submission\R5_predictions.csv
-    .venv\Scripts\python.exe FULL_CODE\generate_flags.py
-    .venv\Scripts\python.exe FULL_CODE\briefs.py
+Run from the project root:
 
-Score against the public labels (writes score.json at the project root):
+```powershell
+.venv\Scripts\python.exe FULL_CODE\pipeline.py --data data --out submission\R5_predictions.csv
+.venv\Scripts\python.exe FULL_CODE\generate_flags.py
+.venv\Scripts\python.exe FULL_CODE\briefs.py
+.venv\Scripts\python.exe FULL_CODE\make_demo_bundle.py
+```
 
-    .venv\Scripts\python.exe FULL_CODE\evaluate.py --submission submission\R5_predictions.csv --truth data\feedback_labels_train.csv
+Score against the public labels (writes `score.json` at the root):
 
-Reference baseline and pack sample, for comparison only:
+```powershell
+.venv\Scripts\python.exe FULL_CODE\evaluate.py --submission submission\R5_predictions.csv --truth data\feedback_labels_train.csv
+```
 
-    .venv\Scripts\python.exe FULL_CODE\baseline\baseline.py
+Reference baseline, for comparison only:
 
-Detector command (exactly the line in `submission/detector_cmd.txt`); it reads
-every pack file from the folder containing `--feedback`, trains only from the
-public labels and uses no hard-coded ids, dates or week numbers:
+```powershell
+.venv\Scripts\python.exe FULL_CODE\baseline\baseline.py
+```
 
-    python FULL_CODE/detect.py --feedback {feedback} --as-of {asof} --out {out}
+### Adding a new reporting week (real or demo)
 
-## Tests
+Append the new rows to `data/feedback.csv`, add the week's row to
+`data/week_calendar.csv`, then rerun the four reproduction commands above. The
+detector walks calendar weeks from the data, so nothing is hard-coded. For a
+synthetic next-week demo with a planted refrigeration incident:
 
-    .venv\Scripts\python.exe FULL_CODE\tests\test_actionability.py
-    .venv\Scripts\python.exe FULL_CODE\run_checks.py
-    .venv\Scripts\python.exe FULL_CODE\_ui_smoke.py
+```powershell
+.venv\Scripts\python.exe FULL_CODE\make_next_week_demo.py
+```
 
-Run `run_checks.py` before every commit; it validates submission formats, flag
-budgets in both scored halves, the evidence rules, resolver probes and
-byte-identical reproduction of the submitted flags by the detector logic.
+## 7. The jury detector command
 
-## Demo app
+`submission/detector_cmd.txt` contains exactly:
 
-    .venv\Scripts\python.exe -m streamlit run FULL_CODE\app.py
+```
+python FULL_CODE/detect.py --feedback {feedback} --as-of {asof} --out {out}
+```
 
-The app navigates via a horizontal top bar. The **Ingest** page accepts a CSV
-(one row per feedback record, header required, at most 2,000 rows), lets you map
-the feedback-text and store-code columns, and classifies imported rows through
-the same production pipeline as the weekly stream. Ingestion requires the local
-pack `data/` folder; the cloud deployment intentionally ships without pack data
-and renders from the committed `FULL_CODE/demo/` bundle.
+Properties, all enforced by tests: it reads every pack CSV only from the
+`--feedback` folder; trains only from the public labelled sample; uses only
+feedback with `created_at` up to that week's Sunday; never hard-codes dates,
+week numbers, store ids or feedback ids; writes the official flag columns for
+that week; and reproduces the submitted `R5_emerging_flags.csv` rows
+byte-for-byte when run week by week (asserted by `run_checks.py`).
 
-## Results snapshot
+## 8. Running the app
 
-Official evaluator on the public labels: classification 0.9125 (issue-type
-macro-F1 1.0000 in-sample, severity weighted-F1 0.7363, actionable F1 0.9138),
-lead score 0.6667 with the public worked incident flagged two weeks before the
-naive detector, primary score 0.8142. Precision statement: 99.1% of escalated
-records and 99.6% of high/critical escalations were truly actionable. Honest
-time-split validation sits at 0.7978 composite. Full history:
-`FULL_CODE/EXPERIMENTS.md`.
+```powershell
+.venv\Scripts\python.exe -m streamlit run FULL_CODE\app.py
+```
 
-## Causality statement
+- Opens on the introductory landing page; **Explore dashboard** enters the
+  existing Overview in one click; all views stay available in the top bar.
+- **Ingest** accepts a CSV (one row per feedback record, header required,
+  ≤2,000 rows), maps the feedback-text and store-code columns, and classifies
+  rows through the same production pipeline. Ingestion needs the local `data/`
+  folder; the cloud deployment intentionally ships without pack data and renders
+  from the committed `FULL_CODE/demo/` bundle.
+- The Store intelligence view covers all 60 stores: directory, searchable and
+  sortable feedback table, per-store analysis, issue and severity mix, weekly
+  trends, verbatim samples and week-range filtering.
 
-Our emerging-issue flags are computed causally: each week's flags use only
-feedback with `created_at` up to that week's Sunday, and the submitted
+## 9. Tests and quality gates
+
+Run all three before every commit; CI-style, they must pass:
+
+```powershell
+.venv\Scripts\python.exe FULL_CODE\tests\test_actionability.py
+.venv\Scripts\python.exe FULL_CODE\run_checks.py
+.venv\Scripts\python.exe FULL_CODE\_ui_smoke.py
+```
+
+`run_checks.py` validates: prediction file coverage and legal values; flag file
+schema and uniqueness; calendar-aligned weeks; both scored halves' flag budget
+(≤3/week); the evidence rules (a)–(d) as the local evaluator applies them;
+resolver invariants with synthetic positive and negative probes; and
+byte-identical reproduction of submitted flags by the detector for every
+flagged week.
+
+## 10. Causality statement
+
+Emerging-issue flags are computed causally: each week's flags use only feedback
+with `created_at` up to that week's Sunday, and the submitted
 `R5_emerging_flags.csv` is produced by running the same detector command week
-by week over the stream. No future data, hard-coded ids or dates are used.
+by week over the stream. No future data, hard-coded identifiers or dates are
+used anywhere in scoring, detection or brief generation.
+
+## 11. Design notes for reviewers
+
+- **Classifier:** TF-IDF word (1–2) + character (3–5) n-grams with channel
+  one-hot; logistic regression with class balancing and taxonomy-example
+  seeding for rare categories; duplicate texts predicted once (labels never
+  conflict across duplicates).
+- **Severity:** per-type labelled mode lifted to the taxonomy's policy floor,
+  critical reserved for harm cues; safety/allergen/hygiene/misconduct classes
+  are high regardless of volume.
+- **Actionability:** four independent conditions (real issue, specific text,
+  routeability, model agreement) in `actionability.py`, covered by unit tests.
+- **Store resolution:** word-boundary full-name/locality matching recovers a
+  store for 33.2% of blank-store records; total coverage 81.5%.
+- **Detector:** per store × issue-type weekly counts normalized by store
+  exposure, weekly-average baselines, momentum vs the previous week, chain-wide
+  seasonality guard, slot-based budget of ≤3 flags/week, deterministic
+  tie-breaking.
+- **Honest validation:** predictions are validated on a time split (train early
+  weeks, test later weeks) to mimic the hidden half; numbers are recorded in
+  `FULL_CODE/EXPERIMENTS.md` rather than claimed from in-sample scores alone.
