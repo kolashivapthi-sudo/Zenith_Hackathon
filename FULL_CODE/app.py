@@ -176,8 +176,12 @@ def prev_ws(ws: str) -> str | None:
 
 
 # ------------------------------------------------------------ top navigation
-page = st.segmented_control("Navigate", PAGES, default="Home",
-                           required=True, key="top_nav")
+page_default = "Overview" if st.session_state.pop("go_overview", False) \
+    else "Home"
+if page_default == "Overview":
+    st.session_state["top_nav"] = "Overview"
+page = st.segmented_control("Navigate", PAGES, default=page_default,
+                            required=True, key="top_nav")
 if page != "Home":
     st.title("Saffron Pulse", anchor=False, icon=":material/monitoring:")
     st.caption("Retail feedback intelligence and early warning · " +
@@ -229,7 +233,7 @@ if page == "Home":
     if cta.button("Explore dashboard", type="primary",
                   icon=":material/arrow_forward:", use_container_width=True,
                   key="home_cta_top"):
-        st.session_state["top_nav"] = "Overview"
+        st.session_state["go_overview"] = True
         st.rerun()
     ANIM = """
 <div class='rt-stage'>
@@ -511,7 +515,7 @@ if page == "Home":
     if cta2.button("Explore dashboard", type="primary",
                    icon=":material/arrow_forward:", use_container_width=True,
                    key="home_cta_bottom"):
-        st.session_state["top_nav"] = "Overview"
+        st.session_state["go_overview"] = True
         st.rerun()
 
 # ---------------------------------------------------------------- overview
