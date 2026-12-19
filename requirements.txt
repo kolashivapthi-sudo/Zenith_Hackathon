@@ -1,0 +1,9 @@
+# Runtime dependencies for the Saffron Pulse app and the RT-05 classifier.
+# Versions mirror the verified project venv (Python 3.12) so Streamlit Cloud
+# and fresh checkouts install exactly what the code was validated against.
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+streamlit==1.68.0
+plotly==7.2.0
